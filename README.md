@@ -4,7 +4,14 @@ Command the Tidal League in a war against the Cinder Synod. Plan your next move 
 
 **Single player · Turn-based campaign · Real-time battles with pause · Apple Silicon Mac**
 
-![The teal ships of the Tidal League meet the orange Cinder Synod fleet above Quietus Bar](docs/images/quietus-bar.jpg)
+<a href="docs/media/cinder-rim-command.mp4?raw=true">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/quietus-bar.jpg">
+    <img src="docs/images/trailer.webp" alt="Watch the Cinder Rim Command gameplay trailer: fleet combat, a dropship landing and a gunship run over Highwater.">
+  </picture>
+</a>
+
+[**Watch the gameplay trailer**](docs/media/cinder-rim-command.mp4?raw=true) · 24 seconds · 1080p with sound
 
 > “Someone has to hold the door. Name them. If it's me, say so plainly.”
 
@@ -77,7 +84,7 @@ open "dist/Cinder Rim Command.app"
 The app bundles the assets and is signed locally, not notarized. The two ways of running the game use **separate saves**:
 
 - **Cargo:** `saves/` in the working directory.
-- **Mac app:** `~/Library/Application Support/local.outer-rim-command/saves/`.
+- **Mac app:** `~/Library/Application Support/local.cinder-rim-command/saves/`.
 
 Each has one manual campaign slot (`campaign.txt`) and separate sound settings (`volume.txt`). The current build reads version 8 campaigns only.
 

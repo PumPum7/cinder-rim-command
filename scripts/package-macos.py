@@ -12,6 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
+BUNDLE_ID = (ROOT / 'crates/game/bundle-id.txt').read_text().strip()
 
 
 def run(*args, capture=False):
@@ -62,7 +63,7 @@ def package(folder, title, version, binary):
     plist = contents / 'Info.plist'
     plist.write_bytes(plistlib.dumps({
         'CFBundleName': title, 'CFBundleDisplayName': title,
-        'CFBundleIdentifier': 'local.outer-rim-command',
+        'CFBundleIdentifier': BUNDLE_ID,
         'CFBundlePackageType': 'APPL', 'CFBundleExecutable': 'game',
         'CFBundleShortVersionString': version, 'CFBundleVersion': version,
         'CFBundleIconFile': 'AppIcon.icns', 'LSMinimumSystemVersion': minimum,
@@ -79,8 +80,8 @@ def package(folder, title, version, binary):
     dest = DIST / app.name
     if dest.exists():
         old = dest / 'Contents' / 'Info.plist'
-        if dest.is_symlink() or not old.is_file() or plistlib.loads(old.read_bytes()).get('CFBundleIdentifier') != 'local.outer-rim-command':
-            raise SystemExit(f'Not replacing an unrelated app at {dest}')
+        if dest.is_symlink() or not old.is_file() or plistlib.loads(old.read_bytes()).get('CFBundleIdentifier') != BUNDLE_ID:
+            raise SystemExit(f'Cannot verify the existing app. Move {dest} aside before rebuilding.')
         dest.rename(folder / 'previous.app')
     app.rename(dest)
     archive.replace(DIST / archive.name)

@@ -29,7 +29,8 @@ pub fn data_dir() -> io::Result<PathBuf> {
     let home = env::home_dir()
         .filter(|p| p.is_absolute())
         .ok_or_else(|| io::Error::other("No home folder"))?;
-    Ok(home.join("Library/Application Support/local.outer-rim-command"))
+    let bundle_id = include_str!("../bundle-id.txt").trim();
+    Ok(home.join("Library/Application Support").join(bundle_id))
 }
 
 pub fn load(name: &str) -> io::Result<String> {
