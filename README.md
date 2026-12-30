@@ -1,4 +1,4 @@
-# Outer Rim Command
+# Cinder Rim Command
 
 Command the Tidal League in a war against the Cinder Synod. Plan your next move across 28 worlds, watch your admirals fight in orbit, and lead ground assaults in real time.
 
@@ -20,7 +20,7 @@ This is a source build. On an Apple Silicon Mac with [Rust and Cargo](https://ru
 cargo run --locked -p game --features dev
 ```
 
-The first build takes several minutes. The app and title screen currently say **Cinder Rim Command**. You're in the right place.
+The first build can take several minutes. When the main menu opens, choose where to start:
 
 | Choose | What you'll play |
 | --- | --- |
