@@ -1,0 +1,169 @@
+# Campaign events and turn reports. Format in README.md.
+# Keys follow campaign::CampaignEvent as listed by the campaign owner. A key may have
+# a `.league` or `.synod` form for the player's side; fall back to the plain key.
+# Told from the player's side. {side} {enemy} read "the League" / "the Synod".
+
+[campaign.intro.league]
+Year three. Ten thousand of ours are still on Cauterhal. The Council has voted again.
+You have the fleets. The Council has the speeches. Bring the wards home.
+
+[campaign.intro.synod]
+Year three. The blockade holds and the fish is gone. Sanctuary stands.
+You have the fleets. The houses have opinions. Keep the furnaces lit.
+
+[turn_started]
+Turn {turn}.
+Turn {turn}. The staff has tea and no good news yet.
+Turn {turn}. Reports are in.
+
+[fleet_moved]
+{fleet} has left {from} and arrived at {world}.
+{fleet} is on station over {world}.
+
+[patrol_responded]
+{fleet} has left its post at {from} to stand with {world}.
+{fleet} heard {world} was in trouble and didn't wait to be asked.
+
+[battle_joined]
+Contact at {site}. {side} is landing squads.
+{side} has come to {site}. The line is forming.
+
+[battle_won]
+{site} is won.
+We hold {site}.
+
+[battle_won.league]
+{site} is won. Cords are being counted.
+
+[battle_won.synod]
+{site} is won. The ledgers will take longer.
+
+[battle_lost]
+{site} is lost.
+We were beaten at {site}.
+
+[battle_drawn]
+Nobody holds {site}. Both sides are too tired to argue.
+
+[world_taken]
+{world} is ours.
+{side} holds {world}. The locals have changed the flag and nothing else.
+{world} taken. Supply will follow once someone finds the paperwork.
+
+[world_lost]
+{world} is lost.
+{enemy} holds {world}.
+We've lost {world}. The garrison got out; the stores did not.
+
+# World-specific forms: world_taken.<world in snake_case>
+[world_taken.cauterhal]
+Cauterhal. Three years to get here. Now someone has to ask them.
+
+[world_taken.ledger]
+Ledger is ours. The escrow clerks have asked which of us pays storage now.
+
+[world_taken.parley_crossing]
+Parley Crossing is ours. Every road to their capital now starts with us.
+
+[world_taken.saltern_nine]
+Saltern Nine is ours. The depot staff have come back up and resumed the shift.
+
+[world_taken.midden]
+Midden is ours. It has offered us a fair price on our own wreckage.
+
+[fleet_retreated]
+{fleet} has fallen back to {world}.
+{fleet} broke contact and made {world}. It is in no state to do more.
+
+[fleet_lost]
+{fleet} is gone. No ship has answered since.
+
+[fleet_starving]
+{fleet} is out of supply. No refills, thin rations.
+{fleet} is cut off from home. It will fight worse for it.
+
+[squad_lost]
+{squad} is gone. Its number is retired for now.
+{squad} did not come back.
+
+[world_occupied]
+{side} stands alone over {world}. It changes hands in {turns} turns unless someone objects.
+{side} has {world} surrounded. {turns} turns until the flag changes.
+Only {side} has ships at {world}. The garrison has {turns} turns.
+
+[squad_disbanded]
+{squad} is too few to field. The survivors go to other squads.
+{squad} has been stood down. Those left have new numbers and the old stories.
+
+[squad_raised]
+{squad} has mustered at {world}.
+
+[squad_raised.league]
+{squad} has come out of the crèche at {world}. Year one, no knots.
+{squad} has mustered at {world}. They've been told it gets easier.
+
+[squad_raised.synod]
+{squad} has mustered at {world}. A season's training and clean collars.
+{world} has sent {squad}. The parish asks for them back.
+
+[capital_fallen]
+The capital has fallen. {turns} turns to retake it, or the war is over.
+
+[capital_fallen.league]
+Ombrel Sound has fallen. The Council sits somewhere else. {turns} turns to retake it.
+
+[capital_fallen.synod]
+Hearthseat has fallen. The furnace that was never let cool is cooling. {turns} turns to relight it.
+
+[capital_fallen.enemy]
+Their capital is ours. Hold it {turns} turns and they have nothing left to fight for.
+
+[victory_capital_held.league]
+Hearthseat is ours and has stayed ours. The war is over. The question that began it is not.
+
+[victory_capital_held.synod]
+Ombrel Sound is ours. The blockade is lifted. Sanctuary stands.
+
+[victory_army_destroyed]
+They have no army left in the field. Their envoys arrived before our report did.
+
+[victory_exhaustion]
+They can't feed what they have left. They have asked for terms.
+
+[defeat_capital_held.league]
+The Council has sued for peace. The wards on Cauterhal stay where they are.
+
+[defeat_capital_held.synod]
+The houses have accepted terms. Sanctuary is withdrawn by signature.
+
+[defeat_army_destroyed]
+There is nothing left to command. The war ends without us.
+
+[defeat_exhaustion]
+The stores are empty and the fleets can't move. We ask for terms.
+
+[victory_dominion]
+Twenty-two worlds. They hold too little to go on, and have said so.
+
+[victory_dominion.league]
+Twenty-two worlds under the League. The Synod's houses have asked for terms.
+
+[victory_dominion.synod]
+Twenty-two worlds under the Synod. The League Council has voted to talk.
+
+[victory_concord]
+The delegations have signed. The last convoy passed both fleets this morning without an escort.
+
+[defeat_concord]
+They signed before our envoys arrived. The garrisons are packing for home.
+
+[defeat_dominion]
+They hold twenty-two worlds. What we have left can't carry a war.
+
+[stalemate]
+Neither side can go on, and neither will say so first. The lines freeze where they are.
+The war stops without ending. On Cauterhal, nobody has been asked.
+
+[turn.quiet]
+A quiet turn. Nobody trusts it.
+Nothing to report, which is a report.

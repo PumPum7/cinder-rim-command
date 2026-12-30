@@ -1,0 +1,453 @@
+/// Tidal League, second wave: Tender (support), Ram (breacher), Float mortar (siege), Skiff (carrier).
+namespace bloodshot.rimkit
+
+/// Tender: a collar trooper under a tall float carried on a back mast. A halo glows under
+/// the float and mending lines hang from it; the hands hold a mending wand, not a gun.
+priv fn league_support(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.95, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    turn(mut hull, [p(0.0, 0.88), p(0.17, 0.88), p(0.21, 1.0), p(0.24, 1.3), p(0.26, 1.46), p(0.0, 1.46)], 8,
+         at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.8))
+    // Back frame: a pump drum lying across the back.
+    tube(mut hull, v(-0.2, 1.2, -0.28), v(0.2, 1.2, -0.28), 0.13, 0.13, 7)
+    // Belt.
+    turn(mut hull, [p(0.2, 0.9), p(0.245, 0.92), p(0.245, 0.99), p(0.2, 1.01)], 8, at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.8))
+    // Satchel on the chest.
+    ball(mut hull, v(0.0, 1.08, 0.2), 0.14, v(1.25, 0.95, 0.6), 1u32)
+    put(mut k, mut g, "body", hips, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // A narrower collar than the line's, and the dome.
+    turn(mut plate, [p(0.0, 1.34), p(0.34, 1.34), p(0.36, 1.40), p(0.27, 1.55), p(0.0, 1.55)], 8, at(0.0, 0.0, 0.0))
+    turn(mut plate, [p(0.2, 1.53), p(0.2, 1.65), p(0.145, 1.76), p(0.0, 1.81)], 8, at(0.0, 0.0, 0.0))
+    // Drum end caps and two flasks at the hips.
+    ball(mut plate, v(0.21, 1.2, -0.28), 0.12, v(0.5, 1.0, 1.0), 0u32)
+    ball(mut plate, v(-0.21, 1.2, -0.28), 0.12, v(0.5, 1.0, 1.0), 0u32)
+    turn(mut plate, [p(0.0, 0.72), p(0.06, 0.74), p(0.07, 0.9), p(0.035, 0.96), p(0.035, 1.0), p(0.0, 1.0)], 6, at(0.27, 0.0, 0.0))
+    turn(mut plate, [p(0.0, 0.72), p(0.06, 0.74), p(0.07, 0.9), p(0.035, 0.96), p(0.035, 1.0), p(0.0, 1.0)], 6, at(-0.27, 0.0, 0.0))
+    // Satchel flap.
+    ball(mut plate, v(0.0, 1.13, 0.245), 0.1, v(1.3, 0.6, 0.4), 0u32)
+    if officer {
+        turn(mut plate, [p(0.19, 1.55), p(0.28, 1.56), p(0.3, 1.6), p(0.21, 1.65)], 8, at(0.0, 0.0, 0.0))
+    }
+    put(mut k, mut g, "body", hips, L_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    turn(mut dark, [p(0.25, 1.27), p(0.32, 1.335), p(0.25, 1.345)], 8, at(0.0, 0.0, 0.0))
+    turn(mut dark, [p(0.205, 1.535), p(0.235, 1.55), p(0.205, 1.575)], 8, at(0.0, 0.0, 0.0))
+    // Satchel strap across the chest, and the wand's hose from the drum under the right arm.
+    strut(mut dark, v(0.2, 1.38, 0.13), v(-0.16, 1.02, 0.2), 0.05, 0.02)
+    hose(mut dark, [v(-0.2, 1.1, -0.3), v(-0.36, 0.98, -0.2), v(-0.38, 0.95, 0.05), v(-0.2, 1.05, 0.26)], 0.03, 4)
+    put(mut k, mut g, "body", hips, L_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    tube(mut metal, v(0.0, 0.955, 0.17), v(0.0, 0.955, 0.215), 0.05, 0.04, 6)
+    // Mast socket on the drum.
+    tube(mut metal, v(0.0, 1.3, -0.28), v(0.0, 1.42, -0.28), 0.06, 0.045, 6)
+    put(mut k, mut g, "body", hips, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    // Only a thin tide line on the collar: the halo is this unit's light.
+    turn(mut glow, [p(0.345, 1.355), p(0.385, 1.385), p(0.375, 1.425), p(0.33, 1.45)], 8, at(0.0, 0.0, 0.0))
+    tube(mut glow, v(0.0, 1.13, 0.275), v(0.0, 1.13, 0.292), 0.035, 0.03, 6)
+    put(mut k, mut g, "body", hips, L_GLOW, glow)
+
+    // Float: its own node, pivoting at the mast socket so that it can sway.
+    let socket = v(0.0, 1.42, -0.28)
+    let fz = -0.2
+    let mast = bloodshot.Mesh3D {}
+    hose(mut mast, [v(0.0, 1.4, -0.28), v(0.0, 1.95, -0.3), v(0.0, 2.25, fz)], 0.026, 4)
+    // Spokes from the mast to the halo.
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI + 0.785
+        strut(mut mast, v(0.0, 2.2, fz), v(std.f32.cos(a) * 0.4, 2.1, fz + std.f32.sin(a) * 0.4), 0.018, 0.018)
+    }
+    put(mut k, mut g, "body/float", socket, L_METAL, mast)
+    let bag = bloodshot.Mesh3D {}
+    // The float: a fat spindle with a waist band, taller than it is wide.
+    turn(mut bag, [p(0.0, 2.2), p(0.16, 2.24), p(0.3, 2.42), p(0.33, 2.62), p(0.26, 2.86), p(0.12, 3.02), p(0.0, 3.06)], 8, at(0.0, 0.0, fz))
+    put(mut k, mut g, "body/float", socket, L_PLATE, bag)
+    let band = bloodshot.Mesh3D {}
+    turn(mut band, [p(0.33, 2.55), p(0.355, 2.57), p(0.355, 2.66), p(0.33, 2.68)], 8, at(0.0, 0.0, fz))
+    turn(mut band, [p(0.0, 3.04), p(0.05, 3.05), p(0.03, 3.14), p(0.0, 3.16)], 5, at(0.0, 0.0, fz))
+    // The lines: six hang from the halo, of three lengths, each ending in a dressing bulb.
+    for i in 0..6 {
+        let a = i.to_f32() * 1.0472 + 0.5236
+        let x = std.f32.cos(a) * 0.4
+        let z = fz + std.f32.sin(a) * 0.4
+        let drop = if i % 3 == 0 { 0.5 } else if i % 3 == 1 { 0.32 } else { 0.42 }
+        tube(mut band, v(x, 2.1, z), v(x * 1.06, 2.1 - drop, fz + (z - fz) * 1.06), 0.012, 0.012, 3)
+        ball(mut band, v(x * 1.06, 2.07 - drop, fz + (z - fz) * 1.06), 0.04, v(1.0, 1.3, 1.0), 0u32)
+    }
+    put(mut k, mut g, "body/float", socket, L_HULL, band)
+    let halo = bloodshot.Mesh3D {}
+    hoop(mut halo, v(0.0, 2.1, fz), 0.4, 0.04, 10, 4)
+    put(mut k, mut g, "body/float", socket, L_GLOW, halo)
+    if officer {
+        let bead = bloodshot.Mesh3D {}
+        ball(mut bead, v(0.0, 3.26, fz), 0.065, v(1.0, 1.0, 1.0), 0u32)
+        ball(mut bead, v(0.0, 3.44, fz), 0.065, v(1.0, 1.0, 1.0), 0u32)
+        put(mut k, mut g, "body/float", socket, L_GLOW, bead)
+        let staff = bloodshot.Mesh3D {}
+        tube(mut staff, v(0.0, 3.1, fz), v(0.0, 3.5, fz), 0.018, 0.012, 4)
+        put(mut k, mut g, "body/float", socket, L_METAL, staff)
+    }
+
+    league_leg(mut k, mut g, "body/leg_l", 0.13, 0.95, 0.95, L_PLATE)
+    league_leg(mut k, mut g, "body/leg_r", -0.13, 0.95, 0.95, L_PLATE)
+
+    let sh = v(0.0, 1.38, 0.0)
+    let arms = bloodshot.Mesh3D {}
+    let cuff = bloodshot.Mesh3D {}
+    let tool = bloodshot.Mesh3D {}
+    league_arm(mut arms, mut cuff, mut tool, v(0.28, 1.37, 0.0), v(0.33, 1.14, 0.12), v(0.14, 1.2, 0.4), 0.065)
+    league_arm(mut arms, mut cuff, mut tool, v(-0.28, 1.37, 0.0), v(-0.33, 1.12, 0.1), v(-0.14, 1.12, 0.36), 0.065)
+    put(mut k, mut g, "body/arms", sh, L_DARK, arms)
+    put(mut k, mut g, "body/arms", sh, L_PLATE, cuff)
+    // Mending wand: a short pipe held across both hands with a round spray head.
+    tube(mut tool, v(-0.2, 1.08, 0.3), v(0.0, 1.2, 0.62), 0.035, 0.03, 5)
+    turn_along(mut tool, [p(0.03, 0.0), p(0.09, 0.05), p(0.1, 0.11), p(0.0, 0.11)], 6, v(0.0, 1.2, 0.6), v(0.0, 0.1, 1.0))
+    put(mut k, mut g, "body/arms", sh, L_HULL, tool)
+    let tip = bloodshot.Mesh3D {}
+    turn_along(mut tip, [p(0.0, 0.0), p(0.08, 0.0), p(0.05, 0.05), p(0.0, 0.06)], 6, v(0.0, 1.211, 0.71), v(0.0, 0.1, 1.0))
+    put(mut k, mut g, "body/arms", sh, L_GLOW, tip)
+    mark(mut k, mut g, "body/arms/muzzle", v(0.0, 1.22, 0.8))
+}
+
+/// Ram: a stocky trooper behind a round hatch door held in both arms, with a stubby
+/// sprayer through the door's hub. The collar is wide and low; the light is the door's rim.
+priv fn league_breacher(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.9, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    turn(mut hull, [p(0.0, 0.8), p(0.25, 0.8), p(0.31, 0.95), p(0.35, 1.22), p(0.36, 1.36), p(0.0, 1.36)], 8,
+         at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.85))
+    // One fat tank lying across the small of the back.
+    tube(mut hull, v(-0.24, 1.08, -0.34), v(0.24, 1.08, -0.34), 0.15, 0.15, 7)
+    turn(mut hull, [p(0.29, 0.83), p(0.345, 0.85), p(0.345, 0.95), p(0.29, 0.97)], 8, at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.85))
+    put(mut k, mut g, "body", hips, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Wide, low collar in two stepped tiers, and a low dome.
+    turn(mut plate, [p(0.0, 1.24), p(0.54, 1.24), p(0.58, 1.3), p(0.46, 1.42), p(0.0, 1.42)], 8, at(0.0, 0.0, 0.0))
+    turn(mut plate, [p(0.3, 1.4), p(0.4, 1.41), p(0.42, 1.46), p(0.28, 1.52)], 8, at(0.0, 0.0, 0.0))
+    turn(mut plate, [p(0.24, 1.5), p(0.24, 1.57), p(0.17, 1.66), p(0.0, 1.69)], 8, at(0.0, 0.0, 0.0))
+    // Tank end caps, and tassets over the thighs.
+    ball(mut plate, v(0.25, 1.08, -0.34), 0.14, v(0.5, 1.0, 1.0), 0u32)
+    ball(mut plate, v(-0.25, 1.08, -0.34), 0.14, v(0.5, 1.0, 1.0), 0u32)
+    ball(mut plate, v(0.24, 0.72, 0.03), 0.15, v(0.6, 1.15, 0.95), 0u32)
+    ball(mut plate, v(-0.24, 0.72, 0.03), 0.15, v(0.6, 1.15, 0.95), 0u32)
+    if officer {
+        turn(mut plate, [p(0.22, 1.52), p(0.33, 1.53), p(0.35, 1.57), p(0.24, 1.62)], 8, at(0.0, 0.0, 0.0))
+    }
+    put(mut k, mut g, "body", hips, L_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    turn(mut dark, [p(0.36, 1.16), p(0.5, 1.235), p(0.36, 1.245)], 8, at(0.0, 0.0, 0.0))
+    turn(mut dark, [p(0.245, 1.495), p(0.27, 1.51), p(0.245, 1.53)], 8, at(0.0, 0.0, 0.0))
+    hose(mut dark, [v(0.2, 1.2, -0.4), v(0.34, 1.26, -0.3), v(0.36, 1.26, -0.12)], 0.035, 4)
+    hose(mut dark, [v(-0.2, 1.2, -0.4), v(-0.34, 1.26, -0.3), v(-0.36, 1.26, -0.12)], 0.035, 4)
+    put(mut k, mut g, "body", hips, L_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    tube(mut metal, v(0.0, 0.9, 0.25), v(0.0, 0.9, 0.3), 0.07, 0.055, 6)
+    tube(mut metal, v(0.0, 1.08, -0.49), v(0.0, 1.08, -0.54), 0.04, 0.04, 5)
+    put(mut k, mut g, "body", hips, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    // A thin tide line only.
+    turn(mut glow, [p(0.55, 1.25), p(0.6, 1.285), p(0.59, 1.32), p(0.53, 1.35)], 8, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "body", hips, L_GLOW, glow)
+    if officer { league_gauge(mut k, mut g, hips, -0.36, 1.2) }
+
+    league_leg(mut k, mut g, "body/leg_l", 0.17, 0.9, 1.3, L_PLATE)
+    league_leg(mut k, mut g, "body/leg_r", -0.17, 0.9, 1.3, L_HULL)
+
+    // Arms, door and sprayer move as one.
+    let sh = v(0.0, 1.26, 0.0)
+    let c = v(0.0, 1.0, 0.5)
+    let arms = bloodshot.Mesh3D {}
+    let cuff = bloodshot.Mesh3D {}
+    let gun = bloodshot.Mesh3D {}
+    league_arm(mut arms, mut cuff, mut gun, v(0.42, 1.26, 0.0), v(0.47, 1.02, 0.16), v(0.3, 1.1, 0.44), 0.085)
+    league_arm(mut arms, mut cuff, mut gun, v(-0.42, 1.26, 0.0), v(-0.47, 1.02, 0.16), v(-0.3, 1.1, 0.44), 0.085)
+    put(mut k, mut g, "body/arms", sh, L_DARK, arms)
+    // The door: a shallow dish with a raised hub, four dog latches at the rim.
+    let fwd = v(0.0, 0.0, 1.0)
+    turn_along(mut cuff, [p(0.0, -0.04), p(0.56, -0.04), p(0.58, 0.0), p(0.56, 0.05), p(0.42, 0.11), p(0.2, 0.14), p(0.2, 0.2), p(0.13, 0.2)], 10, c, fwd)
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI + 0.785
+        rbx(mut cuff, c.add(v(std.f32.cos(a) * 0.5, std.f32.sin(a) * 0.5, 0.08)), v(0.12, 0.12, 0.07), 0.0, 0.0)
+    }
+    put(mut k, mut g, "body/arms", sh, L_PLATE, cuff)
+    // Sprayer: a short fat pot behind the door, its bell mouth through the hub.
+    turn_along(mut gun, [p(0.0, 0.0), p(0.12, 0.03), p(0.15, 0.14), p(0.12, 0.27)], 7, c.add(v(0.0, 0.0, -0.34)), fwd)
+    turn_along(mut gun, [p(0.1, 0.0), p(0.13, 0.06), p(0.17, 0.14), p(0.16, 0.16), p(0.0, 0.1)], 8, c.add(v(0.0, 0.0, 0.18)), fwd)
+    // Brace bars from the pot to the door.
+    strut(mut gun, c.add(v(0.3, 0.1, -0.04)), c.add(v(-0.3, 0.1, -0.04)), 0.05, 0.04)
+    put(mut k, mut g, "body/arms", sh, L_HULL, gun)
+    let fit = bloodshot.Mesh3D {}
+    // Hatch wheel around the hub, on three spokes.
+    hoopx(mut fit, at(c.x, c.y, c.z + 0.17).pitch(HALF_PI), 0.3, 0.022, 10, 3)
+    for i in 0..3 {
+        let a = i.to_f32() * 2.0944 + 0.5236
+        strut(mut fit, c.add(v(std.f32.cos(a) * 0.19, std.f32.sin(a) * 0.19, 0.17)), c.add(v(std.f32.cos(a) * 0.3, std.f32.sin(a) * 0.3, 0.17)), 0.025, 0.025)
+    }
+    put(mut k, mut g, "body/arms", sh, L_METAL, fit)
+    let port = bloodshot.Mesh3D {}
+    // Dark gasket behind the rim.
+    hoopx(mut port, at(c.x, c.y, c.z - 0.05).pitch(HALF_PI), 0.5, 0.04, 10, 3)
+    put(mut k, mut g, "body/arms", sh, L_DARK, port)
+    let rim = bloodshot.Mesh3D {}
+    hoopx(mut rim, at(c.x, c.y, c.z + 0.01).pitch(HALF_PI), 0.585, 0.04, 10, 4)
+    tube(mut rim, c.add(v(0.0, 0.0, 0.29)), c.add(v(0.0, 0.0, 0.32)), 0.1, 0.08, 8)
+    put(mut k, mut g, "body/arms", sh, L_GLOW, rim)
+    mark(mut k, mut g, "body/arms/muzzle", c.add(v(0.0, 0.0, 0.36)))
+}
+
+/// A simplified League crewman standing with feet at `c`, for vehicle decks.
+priv fn league_crew(mut hull: bloodshot.Mesh3D, mut plate: bloodshot.Mesh3D, mut dark: bloodshot.Mesh3D, mut glow: bloodshot.Mesh3D,
+                    c: bloodshot.V3, h: f32) {
+    tube(mut dark, c.add(v(0.11, 0.0, 0.0)), c.add(v(0.11, 0.9 * h, 0.0)), 0.07, 0.1, 5)
+    tube(mut dark, c.add(v(-0.11, 0.0, 0.0)), c.add(v(-0.11, 0.9 * h, 0.0)), 0.07, 0.1, 5)
+    tube(mut plate, c.add(v(0.11, 0.0, 0.02)), c.add(v(0.11, 0.42 * h, 0.02)), 0.1, 0.12, 5)
+    tube(mut plate, c.add(v(-0.11, 0.0, 0.02)), c.add(v(-0.11, 0.42 * h, 0.02)), 0.1, 0.12, 5)
+    turn(mut hull, [p(0.0, 0.85 * h), p(0.18, 0.85 * h), p(0.25, 1.4 * h), p(0.0, 1.42 * h)], 6, at(c.x, c.y, c.z).scaled(1.0, 1.0, 0.8))
+    turn(mut plate, [p(0.0, 1.3 * h), p(0.38, 1.3 * h), p(0.4, 1.36 * h), p(0.28, 1.5 * h), p(0.2, 1.52 * h), p(0.19, 1.64 * h), p(0.12, 1.75 * h), p(0.0, 1.79 * h)], 6, at(c.x, c.y, c.z))
+    turn(mut glow, [p(0.385, 1.305 * h), p(0.44, 1.34 * h), p(0.42, 1.41 * h), p(0.34, 1.45 * h)], 6, at(c.x, c.y, c.z))
+}
+
+/// One pad foot of the float mortar: a short thigh out from the belt, a shin down to a wide pad.
+priv fn league_siege_leg(mut k: Kit, mut g: bloodshot.Geometry3D, tag: str, a: f32) {
+    let sx = std.f32.sin(a)
+    let cz = std.f32.cos(a)
+    let hip = v(1.2 * sx, 0.95, 1.2 * cz)
+    let knee = v(1.85 * sx, 1.15, 1.85 * cz)
+    let foot = v(2.0 * sx, 0.0, 2.0 * cz)
+    let leg = bloodshot.Mesh3D {}
+    tube(mut leg, hip, knee, 0.26, 0.22, 6)
+    tube(mut leg, knee, v(foot.x, 0.3, foot.z), 0.22, 0.15, 6)
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_HULL, leg)
+    let cap = bloodshot.Mesh3D {}
+    ball(mut cap, knee, 0.32, v(1.0, 1.0, 1.0), 1u32)
+    turn(mut cap, [p(0.0, 0.04), p(0.6, 0.04), p(0.6, 0.16), p(0.3, 0.38), p(0.0, 0.42)], 8, at(foot.x, 0.0, foot.z))
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_PLATE, cap)
+    let d = bloodshot.Mesh3D {}
+    turn(mut d, [p(0.0, 0.0), p(0.66, 0.0), p(0.66, 0.05), p(0.0, 0.05)], 8, at(foot.x, 0.0, foot.z))
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_DARK, d)
+    let m = bloodshot.Mesh3D {}
+    // Ankle ring and a brace rod under the thigh.
+    turn(mut m, [p(0.17, 0.36), p(0.21, 0.38), p(0.17, 0.42)], 6, at(foot.x, 0.0, foot.z))
+    tube(mut m, v(1.0 * sx, 0.62, 1.0 * cz), v(1.82 * sx, 0.9, 1.82 * cz), 0.05, 0.05, 4)
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_METAL, m)
+}
+
+/// Float mortar: a squat buoy on three pad feet. A turntable on its deck carries two crew
+/// and a short, wide tube angled up, ringed with light.
+priv fn league_siege(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let centre = v(0.0, 1.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    turn(mut hull, [p(0.0, 0.42), p(0.6, 0.45), p(1.2, 0.74), p(1.4, 1.05), p(1.32, 1.38), p(0.95, 1.62), p(0.0, 1.62)], 10, at(0.0, 0.0, 0.0))
+    // Keel bulb.
+    turn(mut hull, [p(0.0, 0.16), p(0.22, 0.2), p(0.34, 0.34), p(0.3, 0.46), p(0.0, 0.46)], 6, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "hull", centre, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Fender belt, deck coaming and a side hatch at the front.
+    turn(mut plate, [p(1.38, 0.93), p(1.54, 0.99), p(1.54, 1.15), p(1.36, 1.22)], 10, at(0.0, 0.0, 0.0))
+    turn(mut plate, [p(0.86, 1.6), p(1.0, 1.6), p(1.02, 1.68), p(0.88, 1.72)], 10, at(0.0, 0.0, 0.0))
+    turn_along(mut plate, [p(0.0, 0.0), p(0.34, 0.0), p(0.36, 0.04), p(0.26, 0.1), p(0.0, 0.12)], 8, v(0.0, 0.75, 1.12), v(0.0, -0.5, 0.86))
+    // Spare shells: pearls in cups round the rear deck.
+    for i in 0..5 {
+        let a = 2.2 + i.to_f32() * 0.47
+        ball(mut plate, v(std.f32.sin(a) * 1.16, 1.6, std.f32.cos(a) * 1.16), 0.15, v(1.0, 1.0, 1.0), 1u32)
+    }
+    put(mut k, mut g, "hull", centre, L_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    turn(mut dark, [p(1.3, 0.84), p(1.45, 0.92), p(1.36, 0.95)], 10, at(0.0, 0.0, 0.0))
+    turn(mut dark, [p(1.34, 1.22), p(1.44, 1.2), p(1.36, 1.3)], 10, at(0.0, 0.0, 0.0))
+    // Shell cups.
+    for i in 0..5 {
+        let a = 2.2 + i.to_f32() * 0.47
+        tube(mut dark, v(std.f32.sin(a) * 1.16, 1.4, std.f32.cos(a) * 1.16), v(std.f32.sin(a) * 1.16, 1.56, std.f32.cos(a) * 1.16), 0.14, 0.17, 6)
+    }
+    put(mut k, mut g, "hull", centre, L_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    // Deck rail on stanchions, open at the front; hatch wheel; mooring eyes on the belt.
+    for i in 0..7 {
+        let a = 0.9 + i.to_f32() * 0.75
+        let b = a + 0.75
+        let pa = v(std.f32.sin(a) * 1.3, 2.0, std.f32.cos(a) * 1.3)
+        tube(mut metal, v(std.f32.sin(a) * 1.22, 1.5, std.f32.cos(a) * 1.22), pa, 0.03, 0.03, 4)
+        if i < 6 { tube(mut metal, pa, v(std.f32.sin(b) * 1.3, 2.0, std.f32.cos(b) * 1.3), 0.03, 0.03, 4) }
+    }
+    hoopx(mut metal, bloodshot.Transform3D.align_y(v(0.0, 0.69, 1.23), v(0.0, -0.5, 0.86)), 0.2, 0.025, 8, 3)
+    for i in 0..3 {
+        let a = 1.05 + i.to_f32() * 2.0944
+        hoopx(mut metal, at(std.f32.sin(a) * 1.56, 1.07, std.f32.cos(a) * 1.56).pitch(HALF_PI).yaw(a), 0.09, 0.025, 6, 3)
+    }
+    put(mut k, mut g, "hull", centre, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    // Thin waterline on the belt and the keel lamp.
+    turn(mut glow, [p(1.54, 1.03), p(1.57, 1.07), p(1.54, 1.11)], 10, at(0.0, 0.0, 0.0))
+    ball(mut glow, v(0.0, 0.18, 0.0), 0.12, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "hull", centre, L_GLOW, glow)
+
+    league_siege_leg(mut k, mut g, "f", 0.0)
+    league_siege_leg(mut k, mut g, "bl", 2.0944)
+    league_siege_leg(mut k, mut g, "br", -2.0944)
+
+    // Turntable with the cradle and the crew.
+    let ring = v(0.0, 1.62, 0.0)
+    let table = bloodshot.Mesh3D {}
+    let tplate = bloodshot.Mesh3D {}
+    let tdark = bloodshot.Mesh3D {}
+    let tglow = bloodshot.Mesh3D {}
+    turn(mut table, [p(0.0, 1.62), p(0.84, 1.62), p(0.86, 1.72), p(0.7, 1.78), p(0.0, 1.78)], 10, at(0.0, 0.0, 0.0))
+    // Cradle cheeks.
+    ball(mut tplate, v(0.56, 2.05, 0.05), 0.46, v(0.3, 1.0, 1.0), 1u32)
+    ball(mut tplate, v(-0.56, 2.05, 0.05), 0.46, v(0.3, 1.0, 1.0), 1u32)
+    // Rear wings bridge over the shell cups; leave the centre open for the breech.
+    for i in 0..2 {
+        let x = i.to_f32() * 1.52 - 0.76
+        taper(mut table, v(x, 1.76, -0.61), 0.33, 0.29, v(x, 1.86, -0.61), 0.4, 0.36)
+        league_crew(mut table, mut tplate, mut tdark, mut tglow, v(x, 1.86, -0.68), 0.9)
+    }
+    put(mut k, mut g, "hull/turret", ring, L_HULL, table)
+    put(mut k, mut g, "hull/turret", ring, L_PLATE, tplate)
+    put(mut k, mut g, "hull/turret", ring, L_DARK, tdark)
+    put(mut k, mut g, "hull/turret", ring, L_GLOW, tglow)
+    let tmetal = bloodshot.Mesh3D {}
+    tube(mut tmetal, v(-0.7, 2.1, 0.0), v(0.7, 2.1, 0.0), 0.09, 0.09, 6)
+    // Traversing handwheel between the crew.
+    hoopx(mut tmetal, at(0.0, 2.3, -0.5).pitch(0.9), 0.16, 0.02, 8, 3)
+    tube(mut tmetal, v(0.0, 1.78, -0.42), v(0.0, 2.28, -0.5), 0.03, 0.03, 4)
+    put(mut k, mut g, "hull/turret", ring, L_METAL, tmetal)
+
+    // The tube, authored raised 55 degrees; the node itself is unrotated.
+    let trunnion = v(0.0, 2.1, 0.0)
+    let lift = at(0.0, 2.1, 0.0).pitch(-0.96)
+    let fwd = v(0.0, 0.0, 1.0)
+    let gu = bloodshot.Mesh3D {}
+    tube(mut gu, v(0.0, 0.0, -0.4), v(0.0, 0.0, 1.75), 0.4, 0.45, 9)
+    turn_along(mut gu, [p(0.45, 0.0), p(0.52, 0.12), p(0.64, 0.4), p(0.6, 0.44), p(0.4, 0.2)], 9, v(0.0, 0.0, 1.7), fwd)
+    ball(mut gu, v(0.0, 0.0, -0.4), 0.46, v(1.0, 1.0, 1.0), 1u32)
+    let gun = bloodshot.Mesh3D {}
+    gun.push_mesh(gu, lift)
+    put(mut k, mut g, "hull/turret/gun", trunnion, L_HULL, gun)
+    let ru = bloodshot.Mesh3D {}
+    // Three rings stacked up the tube, and the charge inside the mouth.
+    tube(mut ru, v(0.0, 0.0, 0.3), v(0.0, 0.0, 0.44), 0.47, 0.475, 9)
+    tube(mut ru, v(0.0, 0.0, 0.8), v(0.0, 0.0, 0.94), 0.485, 0.49, 9)
+    tube(mut ru, v(0.0, 0.0, 1.3), v(0.0, 0.0, 1.44), 0.5, 0.505, 9)
+    tube(mut ru, v(0.0, 0.0, 1.86), v(0.0, 0.0, 1.9), 0.4, 0.4, 9)
+    let rings = bloodshot.Mesh3D {}
+    rings.push_mesh(ru, lift)
+    put(mut k, mut g, "hull/turret/gun", trunnion, L_GLOW, rings)
+    let mu = bloodshot.Mesh3D {}
+    // Breech valve, a carrying hoop at the muzzle and a sight arm.
+    tube(mut mu, v(0.0, 0.0, -0.95), v(0.0, 0.0, -0.8), 0.14, 0.2, 6)
+    strut(mut mu, v(-0.2, 0.0, -0.95), v(0.2, 0.0, -0.95), 0.04, 0.04)
+    hoopx(mut mu, at(0.0, 0.0, 1.62).pitch(HALF_PI), 0.5, 0.03, 9, 3)
+    strut(mut mu, v(0.46, 0.0, 0.6), v(0.62, 0.3, 0.6), 0.03, 0.03)
+    hoopx(mut mu, at(0.62, 0.38, 0.6).pitch(HALF_PI), 0.08, 0.018, 6, 3)
+    let fit = bloodshot.Mesh3D {}
+    fit.push_mesh(mu, lift)
+    put(mut k, mut g, "hull/turret/gun", trunnion, L_METAL, fit)
+    let pu = bloodshot.Mesh3D {}
+    // Pale collars at the breech and under the bell.
+    tube(mut pu, v(0.0, 0.0, -0.1), v(0.0, 0.0, 0.1), 0.44, 0.45, 9)
+    tube(mut pu, v(0.0, 0.0, 1.5), v(0.0, 0.0, 1.6), 0.48, 0.48, 9)
+    let band = bloodshot.Mesh3D {}
+    band.push_mesh(pu, lift)
+    put(mut k, mut g, "hull/turret/gun", trunnion, L_PLATE, band)
+    mark(mut k, mut g, "hull/turret/gun/muzzle", lift.point(v(0.0, 0.0, 2.15)))
+}
+
+/// One pontoon pad of the skiff: a capsule lying fore and aft on two struts.
+priv fn league_pad(mut k: Kit, mut g: bloodshot.Geometry3D, tag: str, x: f32, z: f32) {
+    let joint = v(x * 0.78, 0.75, z)
+    let pod = bloodshot.Mesh3D {}
+    turn_along(mut pod, [p(0.0, 0.0), p(0.26, 0.12), p(0.4, 0.45), p(0.4, 1.25), p(0.26, 1.58), p(0.0, 1.7)], 8, v(x, 0.4, z - 0.85), v(0.0, 0.0, 1.0))
+    put(mut k, mut g, "hull/pad_${tag}", joint, L_PLATE, pod)
+    let band = bloodshot.Mesh3D {}
+    turn_along(mut band, [p(0.4, 0.0), p(0.43, 0.02), p(0.43, 0.2), p(0.4, 0.22)], 8, v(x, 0.4, z - 0.11), v(0.0, 0.0, 1.0))
+    // Skid keel under the pad.
+    strut(mut band, v(x, 0.03, z - 0.6), v(x, 0.03, z + 0.6), 0.16, 0.06)
+    put(mut k, mut g, "hull/pad_${tag}", joint, L_HULL, band)
+    let arm = bloodshot.Mesh3D {}
+    tube(mut arm, v(x * 0.7, 0.9, z - 0.3), v(x, 0.6, z - 0.4), 0.06, 0.06, 5)
+    tube(mut arm, v(x * 0.7, 0.9, z + 0.3), v(x, 0.6, z + 0.4), 0.06, 0.06, 5)
+    put(mut k, mut g, "hull/pad_${tag}", joint, L_METAL, arm)
+    let lamp = bloodshot.Mesh3D {}
+    let nose = if z > 0.0 { z + 0.83 } else { z - 0.83 }
+    ball(mut lamp, v(x, 0.4, nose), 0.09, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "hull/pad_${tag}", joint, L_GLOW, lamp)
+}
+
+/// Skiff: an open oval tub on four pontoon pads, with a rail ring round the deck and a
+/// glowing waterline. A helmsman stands at the bow; the squad rides behind him.
+priv fn league_carrier(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let centre = v(0.0, 1.0, 0.0)
+    let oval = at(0.0, 0.0, 0.0).scaled(1.45, 1.0, 2.5)
+    let hull = bloodshot.Mesh3D {}
+    // Double-walled tub: outer skin up to the gunwale, inner wall down to the deck.
+    turn(mut hull, [p(0.0, 0.6), p(0.55, 0.62), p(0.9, 0.85), p(1.0, 1.25), p(0.97, 1.8), p(0.9, 1.8), p(0.86, 1.05), p(0.0, 1.05)], 14, oval)
+    // Twin drive pots at the stern.
+    turn_along(mut hull, [p(0.0, 0.0), p(0.28, 0.0), p(0.36, 0.25), p(0.3, 0.6), p(0.0, 0.6)], 7, v(0.55, 1.2, -2.85), v(0.0, 0.0, 1.0))
+    turn_along(mut hull, [p(0.0, 0.0), p(0.28, 0.0), p(0.36, 0.25), p(0.3, 0.6), p(0.0, 0.6)], 7, v(-0.55, 1.2, -2.85), v(0.0, 0.0, 1.0))
+    // Keel fin.
+    taper(mut hull, v(0.0, 0.25, -0.2), 0.05, 1.2, v(0.0, 0.62, 0.0), 0.12, 1.7)
+    put(mut k, mut g, "hull", centre, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Gunwale cap, a rubbing strake, the bow dome and six cover petals clipped along the sides.
+    turn(mut plate, [p(0.88, 1.78), p(1.0, 1.78), p(1.01, 1.86), p(0.87, 1.88)], 14, oval)
+    turn(mut plate, [p(0.99, 1.32), p(1.035, 1.34), p(1.035, 1.44), p(0.99, 1.46)], 14, oval)
+    ball(mut plate, v(0.0, 1.75, 2.2), 0.5, v(1.2, 0.5, 0.9), 1u32)
+    for i in 0..3 {
+        let z = -1.1 + i.to_f32() * 1.0
+        let x = 1.43 * std.f32.sqrt(1.0 - (z / 2.5) * (z / 2.5))
+        ball(mut plate, v(x, 1.9, z), 0.42, v(0.22, 1.0, 1.0), 1u32)
+        ball(mut plate, v(-x, 1.9, z), 0.42, v(0.22, 1.0, 1.0), 1u32)
+    }
+    // Benches: three round seats a side.
+    for i in 0..3 {
+        let z = -1.2 + i.to_f32() * 0.9
+        turn(mut plate, [p(0.0, 1.05), p(0.26, 1.05), p(0.28, 1.4), p(0.2, 1.46), p(0.0, 1.46)], 6, at(0.72, 0.0, z))
+        turn(mut plate, [p(0.0, 1.05), p(0.26, 1.05), p(0.28, 1.4), p(0.2, 1.46), p(0.0, 1.46)], 6, at(-0.72, 0.0, z))
+    }
+    put(mut k, mut g, "hull", centre, L_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    // Deck mat, the pots' throats and the helmsman's legs.
+    turn(mut dark, [p(0.0, 1.05), p(0.84, 1.05), p(0.84, 1.07), p(0.0, 1.07)], 14, oval)
+    tube(mut dark, v(0.55, 1.2, -2.88), v(0.55, 1.2, -2.84), 0.24, 0.24, 7)
+    tube(mut dark, v(-0.55, 1.2, -2.88), v(-0.55, 1.2, -2.84), 0.24, 0.24, 7)
+    let hh = bloodshot.Mesh3D {}
+    let hp = bloodshot.Mesh3D {}
+    let hg = bloodshot.Mesh3D {}
+    league_crew(mut hh, mut hp, mut dark, mut hg, v(0.0, 1.07, 1.45), 1.2)
+    put(mut k, mut g, "hull", centre, L_DARK, dark)
+    put(mut k, mut g, "hull", centre, L_HULL, hh)
+    put(mut k, mut g, "hull", centre, L_PLATE, hp)
+    let metal = bloodshot.Mesh3D {}
+    // Rail ring on stanchions, open at the stern for boarding; helm wheel; stern light mast.
+    for i in 0..14 {
+        let a = 0.45 + i.to_f32() * 0.385
+        let b = a + 0.385
+        let pa = v(std.f32.sin(a) * 1.42, 2.4, std.f32.cos(a) * 2.45)
+        if i % 2 == 0 || i == 13 { tube(mut metal, v(std.f32.sin(a) * 1.36, 1.84, std.f32.cos(a) * 2.36), pa, 0.035, 0.035, 4) }
+        if i < 13 { tube(mut metal, pa, v(std.f32.sin(b) * 1.42, 2.4, std.f32.cos(b) * 2.45), 0.04, 0.04, 4) }
+    }
+    hoopx(mut metal, at(0.0, 2.25, 1.85).pitch(1.0), 0.24, 0.025, 8, 3)
+    tube(mut metal, v(0.0, 1.07, 1.95), v(0.0, 2.22, 1.87), 0.04, 0.04, 4)
+    tube(mut metal, v(0.0, 1.8, -2.4), v(0.0, 3.1, -2.5), 0.035, 0.025, 4)
+    // Boarding step at the stern.
+    strut(mut metal, v(-0.5, 0.75, -2.6), v(0.5, 0.75, -2.6), 0.3, 0.05)
+    tube(mut metal, v(0.45, 0.75, -2.6), v(0.4, 1.1, -2.3), 0.03, 0.03, 4)
+    tube(mut metal, v(-0.45, 0.75, -2.6), v(-0.4, 1.1, -2.3), 0.03, 0.03, 4)
+    put(mut k, mut g, "hull", centre, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    // The waterline band, drive glow, bow lamp and the stern mast's ring.
+    turn(mut glow, [p(0.93, 0.93), p(0.985, 0.95), p(1.0, 1.08), p(0.965, 1.1)], 14, oval)
+    tube(mut glow, v(0.55, 1.2, -2.9), v(0.55, 1.2, -2.87), 0.19, 0.19, 7)
+    tube(mut glow, v(-0.55, 1.2, -2.9), v(-0.55, 1.2, -2.87), 0.19, 0.19, 7)
+    ball(mut glow, v(0.0, 1.78, 2.62), 0.11, v(1.0, 1.0, 1.0), 0u32)
+    hoop(mut glow, v(0.0, 3.08, -2.5), 0.16, 0.03, 8, 3)
+    glow.push_mesh(hg, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "hull", centre, L_GLOW, glow)
+
+    league_pad(mut k, mut g, "fl", 1.5, 1.35)
+    league_pad(mut k, mut g, "fr", -1.5, 1.35)
+    league_pad(mut k, mut g, "bl", 1.5, -1.35)
+    league_pad(mut k, mut g, "br", -1.5, -1.35)
+}

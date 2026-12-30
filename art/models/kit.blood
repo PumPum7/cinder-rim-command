@@ -1,0 +1,202 @@
+/// Rimkit: shared helpers for the game's low-poly model sources.
+/// Model space: metres, Y up, origin on the ground, front is +Z.
+namespace bloodshot.rimkit
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv fn p(r: f32, h: f32) -> bloodshot.Profile3D { bloodshot.profile3d(r, h) }
+
+// Material slots. The export name is `<set>_<role>`; see docs/art.md.
+priv const L_HULL: u8 = 0u8
+priv const L_PLATE: u8 = 1u8
+priv const L_DARK: u8 = 2u8
+priv const L_GLOW: u8 = 3u8
+priv const S_HULL: u8 = 4u8
+priv const S_PLATE: u8 = 5u8
+priv const S_DARK: u8 = 6u8
+priv const S_GLOW: u8 = 7u8
+priv const N_HULL: u8 = 8u8
+priv const N_PLATE: u8 = 9u8
+priv const N_DARK: u8 = 10u8
+priv const N_GLOW: u8 = 11u8
+priv const W_SEA: u8 = 12u8
+priv const W_LAND: u8 = 13u8
+priv const W_ASH: u8 = 14u8
+priv const W_LAVA: u8 = 15u8
+priv const W_STAR: u8 = 16u8
+priv const L_METAL: u8 = 17u8
+priv const S_METAL: u8 = 18u8
+priv const W_BONE: u8 = 19u8
+priv const MARK: u8 = 250u8
+
+priv fn mat_name(id: u8) -> str {
+    if id == L_HULL { "league_hull" } else if id == L_PLATE { "league_plate" }
+    else if id == L_DARK { "league_dark" } else if id == L_GLOW { "league_glow" }
+    else if id == S_HULL { "synod_hull" } else if id == S_PLATE { "synod_plate" }
+    else if id == S_DARK { "synod_dark" } else if id == S_GLOW { "synod_glow" }
+    else if id == N_HULL { "neutral_hull" } else if id == N_PLATE { "neutral_plate" }
+    else if id == N_DARK { "neutral_dark" } else if id == N_GLOW { "neutral_glow" }
+    else if id == W_SEA { "world_sea" } else if id == W_LAND { "world_land" }
+    else if id == W_ASH { "world_ash" } else if id == W_LAVA { "world_lava_glow" }
+    else if id == W_STAR { "world_star_glow" }
+    else if id == W_BONE { "world_bone" } else if id == L_METAL { "league_metal" } else if id == S_METAL { "synod_metal" } else { "mark" }
+}
+
+priv fn solid(r: u8, g: u8, b: u8, rough: f32, metal: f32) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: bloodshot.V3.srgb(r, g, b), roughness: rough, metallic: metal }
+}
+
+priv fn lit(r: u8, g: u8, b: u8, k: f32) -> bloodshot.Material3D {
+    let c = bloodshot.V3.srgb(r, g, b)
+    bloodshot.Material3D { albedo: c.mul(0.35), roughness: 0.6, emission: c.mul(k) }
+}
+
+priv fn mat_of(id: u8) -> bloodshot.Material3D {
+    if id == L_HULL { solid(30u8, 75u8, 87u8, 0.5, 0.1) }
+    else if id == L_PLATE { solid(127u8, 181u8, 166u8, 0.35, 0.0) }
+    else if id == L_DARK { solid(12u8, 28u8, 34u8, 0.7, 0.0) }
+    else if id == L_GLOW { lit(46u8, 242u8, 208u8, 4.0) }
+    else if id == S_HULL { solid(62u8, 54u8, 50u8, 0.55, 0.5) }
+    else if id == S_PLATE { solid(140u8, 74u8, 47u8, 0.75, 0.0) }
+    else if id == S_DARK { solid(18u8, 15u8, 14u8, 0.8, 0.3) }
+    else if id == S_GLOW { lit(255u8, 106u8, 26u8, 4.0) }
+    else if id == N_HULL { solid(74u8, 78u8, 87u8, 0.85, 0.0) }
+    else if id == N_PLATE { solid(138u8, 133u8, 120u8, 0.9, 0.0) }
+    else if id == N_DARK { solid(27u8, 29u8, 34u8, 0.9, 0.0) }
+    else if id == N_GLOW { lit(232u8, 236u8, 255u8, 3.0) }
+    else if id == W_SEA { solid(22u8, 96u8, 122u8, 0.3, 0.0) }
+    else if id == W_LAND { solid(110u8, 150u8, 120u8, 0.8, 0.0) }
+    else if id == W_ASH { solid(52u8, 44u8, 42u8, 0.85, 0.0) }
+    else if id == W_LAVA { lit(255u8, 106u8, 26u8, 3.0) }
+    else if id == W_STAR { lit(255u8, 226u8, 170u8, 6.0) }
+    else if id == L_METAL { solid(96u8, 128u8, 142u8, 0.28, 0.9) }
+    else if id == S_METAL { solid(150u8, 112u8, 62u8, 0.4, 0.9) }
+    else if id == W_BONE { solid(178u8, 172u8, 152u8, 0.9, 0.0) }
+    else { solid(255u8, 0u8, 255u8, 0.5, 0.0) }
+}
+
+/// One exported primitive: a mesh in part-local space, drawn at its pivot.
+/// `name` is a node path such as `body/arms`; parts that share a path merge into one node.
+pub struct Part {
+    pub name: str
+    pub mesh: bloodshot.MeshId
+    pub pivot: bloodshot.V3
+    pub mat: u8
+}
+
+pub struct Kit {
+    pub parts: Vec<Part> = []
+    pub lo: bloodshot.V3 = bloodshot.V3 { x: 0.0, y: 0.0, z: 0.0 }
+    pub hi: bloodshot.V3 = bloodshot.V3 { x: 0.0, y: 0.0, z: 0.0 }
+    pub tris: u64 = 0
+}
+
+/// Add `m` (authored in model space) as a faceted primitive of node `name` pivoting at `pivot`.
+priv fn put(mut k: Kit, mut g: bloodshot.Geometry3D, name: str, pivot: bloodshot.V3, mat: u8, m: bloodshot.Mesh3D) {
+    for q in m.positions {
+        k.lo = k.lo.min(q)
+        k.hi = k.hi.max(q)
+    }
+    let local = bloodshot.Mesh3D {}
+    local.push_mesh(m, bloodshot.Transform3D.at(pivot.mul(-1.0)))
+    let flat = local.creased_normals(14.0)
+    k.tris += flat.indices.len() / 3
+    k.parts.push(Part { name: name.clone(), mesh: g.add(move flat), pivot, mat })
+}
+
+/// Add an empty marker node (exported without a mesh).
+priv fn mark(mut k: Kit, mut g: bloodshot.Geometry3D, name: str, at: bloodshot.V3) {
+    let m = bloodshot.Mesh3D {}
+    let n = v(0.0, 1.0, 0.0)
+    m.vertex(v(0.0, 0.0, 0.0), n, 0.0, 0.0)
+    m.vertex(v(0.0, 0.0, 0.001), n, 0.0, 1.0)
+    m.vertex(v(0.001, 0.0, 0.0), n, 1.0, 0.0)
+    m.triangle(0, 1, 2)
+    k.parts.push(Part { name: name.clone(), mesh: g.add(move m), pivot: at, mat: MARK })
+}
+
+priv fn uv0() -> bloodshot.UV3D { bloodshot.UV3D { u: 0.0, v: 0.0 } }
+priv fn uv1() -> bloodshot.UV3D { bloodshot.UV3D { u: 1.0, v: 1.0 } }
+
+/// Box centred at `c` with full size `s`.
+priv fn bx(mut m: bloodshot.Mesh3D, c: bloodshot.V3, s: bloodshot.V3) {
+    m.push_box(c.sub(s.mul(0.5)), c.add(s.mul(0.5)), 1.0)
+}
+
+/// Prism or cone frustum from `a` to `b` with `n` sides.
+priv fn tube(mut m: bloodshot.Mesh3D, a: bloodshot.V3, b: bloodshot.V3, r0: f32, r1: f32, n: u64) {
+    m.push_tube(a, b, bloodshot.TubeOptions { r0, r1, segments: n, cap: true })
+}
+
+/// Tapered block: rectangle (`hx0` by `hz0` half sizes) centred at `c0`, lofted to a second
+/// rectangle centred at `c1`. `c1.y` must be above `c0.y`.
+priv fn taper(mut m: bloodshot.Mesh3D, c0: bloodshot.V3, hx0: f32, hz0: f32, c1: bloodshot.V3, hx1: f32, hz1: f32) {
+    let a0 = v(c0.x - hx0, c0.y, c0.z - hz0)
+    let a1 = v(c0.x + hx0, c0.y, c0.z - hz0)
+    let a2 = v(c0.x + hx0, c0.y, c0.z + hz0)
+    let a3 = v(c0.x - hx0, c0.y, c0.z + hz0)
+    let b0 = v(c1.x - hx1, c1.y, c1.z - hz1)
+    let b1 = v(c1.x + hx1, c1.y, c1.z - hz1)
+    let b2 = v(c1.x + hx1, c1.y, c1.z + hz1)
+    let b3 = v(c1.x - hx1, c1.y, c1.z + hz1)
+    m.push_quad([a3, a2, b2, b3], uv0(), uv1())
+    m.push_quad([a1, a0, b0, b1], uv0(), uv1())
+    m.push_quad([a2, a1, b1, b2], uv0(), uv1())
+    m.push_quad([a0, a3, b3, b0], uv0(), uv1())
+    m.push_quad([b3, b2, b1, b0], uv0(), uv1())
+    m.push_quad([a0, a1, a2, a3], uv0(), uv1())
+}
+
+/// Lathe `profile` around Y with `n` sides, then place it with `xf`.
+priv fn turn(mut m: bloodshot.Mesh3D, profile: [bloodshot.Profile3D], n: u64, xf: bloodshot.Transform3D) {
+    m.push_mesh(bloodshot.Mesh3D.lathe(profile, n), xf)
+}
+
+/// Flat-lying torus centred at `c`.
+priv fn hoop(mut m: bloodshot.Mesh3D, c: bloodshot.V3, major: f32, minor: f32, n: u64, sides: u64) {
+    m.push_mesh(bloodshot.mesh_torus(major, minor, n, sides), bloodshot.Transform3D.at(c))
+}
+
+priv fn at(x: f32, y: f32, z: f32) -> bloodshot.Transform3D { bloodshot.Transform3D.at(v(x, y, z)) }
+
+/// Box of full size `s` centred at `c`, yawed then pitched (radians).
+priv fn rbx(mut m: bloodshot.Mesh3D, c: bloodshot.V3, s: bloodshot.V3, yaw: f32, pitch: f32) {
+    m.push_box_xform(s, bloodshot.Transform3D.at(c).yaw(yaw).pitch(pitch), 1.0)
+}
+
+/// Faceted ball of radius `r` at `c`, squashed by `s`.
+priv fn ball(mut m: bloodshot.Mesh3D, c: bloodshot.V3, r: f32, s: bloodshot.V3, detail: u32) {
+    m.push_mesh(bloodshot.Mesh3D.icosphere(r, detail), bloodshot.Transform3D.at(c).scaled(s.x, s.y, s.z))
+}
+
+priv const HALF_PI: f32 = 1.5707964
+
+priv const PI: f32 = 3.1415927
+
+/// Square strut from `a` to `b`, `w` by `h` full size.
+priv fn strut(mut m: bloodshot.Mesh3D, a: bloodshot.V3, b: bloodshot.V3, w: f32, h: f32) {
+    m.push_strut(a, b, w * 0.5, h * 0.5)
+}
+
+/// Hose or pipe through `pts` with a faceted knuckle at each bend.
+priv fn hose(mut m: bloodshot.Mesh3D, pts: [bloodshot.V3], r: f32, n: u64) {
+    let count = pts.len()
+    for i in 1..count {
+        tube(mut m, pts[i - 1], pts[i], r, r, n)
+        if i + 1 < count { ball(mut m, pts[i], r * 1.25, v(1.0, 1.0, 1.0), 0u32) }
+    }
+}
+
+/// Torus placed with `xf` (flat in its local XZ plane).
+priv fn hoopx(mut m: bloodshot.Mesh3D, xf: bloodshot.Transform3D, major: f32, minor: f32, n: u64, sides: u64) {
+    m.push_mesh(bloodshot.mesh_torus(major, minor, n, sides), xf)
+}
+
+/// Small faceted stud: rivets, bolt heads, lamps.
+priv fn stud(mut m: bloodshot.Mesh3D, c: bloodshot.V3, r: f32) {
+    m.push_mesh(bloodshot.Mesh3D.octahedron(r), bloodshot.Transform3D.at(c))
+}
+
+/// Lathe `profile` along the direction `dir` starting at `o` (profile heights run along `dir`).
+priv fn turn_along(mut m: bloodshot.Mesh3D, profile: [bloodshot.Profile3D], n: u64, o: bloodshot.V3, dir: bloodshot.V3) {
+    m.push_mesh(bloodshot.Mesh3D.lathe(profile, n), bloodshot.Transform3D.align_y(o, dir))
+}

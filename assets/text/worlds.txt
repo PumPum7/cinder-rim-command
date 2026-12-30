@@ -1,0 +1,87 @@
+# One arrival line per world for the battle briefing. Format in README.md.
+# Key: world.<world in snake_case>.arrival. No placeholders. At most 95 characters.
+# World profiles.
+
+[world.ombrel_sound.arrival]
+Ombrel Sound at low water. The flats are ours until the sea wants them back.
+
+[world.low_vessary.arrival]
+Low Vessary. Still water, night-lights, and a wall with your soldiers' names on it.
+
+[world.graving_reef.arrival]
+Graving Reef. Hulls grow here. Lately they are picked early.
+
+[world.kelpmarch.arrival]
+Kelpmarch. Kelp over your head and rain down your neck. Four worlds eat from this.
+
+[world.ullow_deep.arrival]
+Ullow Deep. The ground moves, the city is under it, and the lift is the only door.
+
+[world.drumlin_shoals.arrival]
+Drumlin Shoals. Mud, surf, mud. Every Breaker learned to hate it here first.
+
+[world.tessel_reach.arrival]
+Tessel Reach. Quiet ground. Mind the rows.
+
+[world.ostrel.arrival]
+Ostrel. Gardens, sea views and eleven thousand beds. Try not to add to them.
+
+[world.saltlick_moons.arrival]
+Saltlick Moons. Cold shingle, a big sky, and the place brick comes from. Don't ask.
+
+[world.farrow_light.arrival]
+Farrow Light. No air, no weather, no trade. The customs post is still staffed.
+
+[world.cauterhal.arrival]
+Cauterhal. The rift, the furnaces, the Stay Gate. They are behind that wall.
+
+[world.hearthseat.arrival]
+Hearthseat. Black terraces, a roof of smoke, and one fire that has never gone out.
+
+[world.slagmoor.arrival]
+Slagmoor. Tailings, target hulks and dry lightning. The Synod tests its walkers here.
+
+[world.brazenhythe.arrival]
+Brazenhythe. Brass roofs, idle cranes, and a quay built for customers who came back armed.
+
+[world.sootfall.arrival]
+Sootfall. It falls all day. Count the notches on the gatepost as you pass.
+
+[world.the_bellows.arrival]
+The Bellows. Rope on, hand-sign only. Nothing said aloud here arrives.
+
+[world.long_anneal.arrival]
+Long Anneal. Keep your voice down. The machines under those hoods are not finished.
+
+[world.korrowin.arrival]
+Korrowin. Pits, benches, dust. The Synod calls it an ore belt.
+
+[world.emberlow.arrival]
+Emberlow. Cold, quiet, and every mistake you make here will be written down.
+
+[world.quenchwater.arrival]
+Quenchwater. Masks on. Do not drink it, wade in it, or trust what it does to metal.
+
+[world.ledger.arrival]
+Ledger. Numbered streets, no wind, no shadows. Please sign for any damage.
+
+[world.saltern_nine.arrival]
+Saltern Nine. Salt to the horizon and a pump that has changed hands five times.
+
+[world.parley_crossing.arrival]
+Parley Crossing. Always dusk. Every road between the capitals runs over this glass.
+
+[world.fen_carrow.arrival]
+Fen Carrow. Both sides farmed it. Both mined the causeways, too.
+
+[world.orewater_shelf.arrival]
+Orewater Shelf. Wet to the knee for four hundred kilometres. Both sides call it theirs.
+
+[world.midden.arrival]
+Midden. Wreck hills sorted by alloy. Some of the cover used to be ours.
+
+[world.wick.arrival]
+Wick. Dark, then light, then dark. Eleven keepers ask that nobody hit the Mast.
+
+[world.quietus_bar.arrival]
+Quietus Bar. The lease offices are still furnished. Try not to damage the paperwork.

@@ -1,0 +1,12 @@
+# Sound generator. Standalone on purpose: it is not a member of the game workspace,
+# has no dependencies and is only run when the sounds change. See build.sh.
+[package]
+name = "audio-gen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[profile.dev]
+opt-level = 3

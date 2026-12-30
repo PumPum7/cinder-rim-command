@@ -1,0 +1,148 @@
+# What happens to officers. Format in README.md. {officer} is title and name.
+# Deaths are plain: no joke in these sections. Named forms: <key>.<given>_<surname>.
+
+[officer_killed]
+{officer} was killed with the squad.
+{officer} is dead. The squad brought the body out.
+{officer} fell at the front of the squad.
+We have lost {officer}.
+
+[officer_killed.league]
+{officer} is dead. The cord goes home to the crèche.
+{officer} was killed. Same water are standing the watch tonight.
+
+[officer_killed.synod]
+{officer} is dead. The name is entered in the house ledger.
+{officer} was killed. The levy thumbed their collars for it.
+
+[officer_wounded]
+{officer} is wounded and out for two turns.
+{officer} was carried off the field alive. The surgeons are annoyed but hopeful.
+{officer} is in hospital and asking for reports. They've been refused.
+
+[officer_captured]
+{officer} has been taken prisoner.
+{officer} was captured with what was left of the squad.
+{enemy} holds {officer}. They'll know what they have.
+
+[officer_returned]
+{officer} is back on duty.
+{officer} has been discharged from hospital, against advice, mostly their own.
+{officer} has reported fit. The squad has stopped pretending not to care.
+
+[officer_commissioned]
+{officer} has taken over the squad.
+{officer} takes command. The squad is reserving judgement.
+New officer: {officer}. Inherits a good squad and a hard act.
+
+[prisoners_exchanged]
+{officer} is home. {other} went the other way.
+Exchange complete at the line: {officer} for {other}. Both walked across unaided.
+
+# Named officers. One line each; used instead of the general line.
+[officer_killed.teya_slackwater]
+Colonel Slackwater is dead. Nobody else knows the whole list of names.
+
+[officer_killed.dask_ninefathom]
+Captain Ninefathom was killed leading. He was three knots short of his shore name.
+
+[officer_killed.ineth_varrow-sule]
+Marshal's Adjutant Varrow-Sule is dead. She was with the forward squad, as ordered by herself.
+
+[officer_killed.pell_ebbmark]
+Captain Ebbmark is dead. His last report was accurate.
+
+[officer_killed.orsolo_maudrey]
+Major Maudrey was killed at the guns. He had sent the wounded back first.
+
+[officer_killed.brisa_neap]
+Lieutenant Neap is dead. She held where she was told to hold.
+
+[officer_killed.hemmet_holdfast]
+Captain Holdfast died with his machine. He had earned the right to be elsewhere.
+
+[officer_killed.tamsel_calloway-ames]
+Captain Calloway-Ames was killed ahead of his squad. His family will be told he was brave. He was.
+
+[officer_killed.anselka_tuyere]
+Senior Keeper Tuyere is dead. Long Patience has no one to read to it.
+
+[officer_killed.hadrun_clinker]
+Stoker-Captain Clinker was killed at the front. The levy stayed until they had him back.
+
+[officer_killed.osmer_marl-ochre]
+Auditor Marl-Ochre is dead. His last entry is in order.
+
+[officer_killed.mirelle_swage]
+Keeper Swage died beside Unpaid Debt. She would not leave it.
+
+[officer_killed.dov_fuller]
+Captain Fuller is dead. Several people on both sides will want to know.
+
+[officer_killed.irsa_bloom]
+Lieutenant Bloom is dead. She is entered under her forge-name, as she asked.
+
+[officer_killed.bartolm_quench]
+Captain Quench was killed covering the withdrawal. His guns came out. He did not.
+
+[officer_killed.ketterin_aud-marrow]
+Keeper Aud-Marrow is dead. Third Kindness stood over her until the line reformed.
+
+[officer_captured.pell_ebbmark]
+Captain Ebbmark has been captured. He is believed to be negotiating.
+
+[officer_captured.dov_fuller]
+Captain Fuller has been captured. He appears to know some of his guards.
+
+[officer_captured.irsa_bloom]
+Lieutenant Bloom is a League prisoner. The League calls it a recovery.
+
+[officer_captured.brisa_neap]
+Lieutenant Neap has been taken. The Synod has offered her sanctuary. She has not answered.
+
+# Officer pairs. `.meet`: both are on the same field at battle start.
+# `.fell`: the first named has just been killed and the second is on the field.
+[pair.neap_bloom.meet]
+Lieutenant Neap and Lieutenant Bloom are on the same field. Same water, different sides.
+Neap and Bloom are both here. They shared a bunk row. Neither has asked for other duty.
+
+[pair.neap_bloom.fell]
+Neap is dead. Across the field, Bloom's squad has stopped firing. It starts again.
+
+[pair.bloom_neap.fell]
+Bloom is dead. Lieutenant Neap has asked for the name to be read as Irsa Neap. Refused, for now.
+
+[pair.holdfast_quench.meet]
+Holdfast and Quench are both on this field. Six years on one furnace floor; each knows how the other shoots.
+Captain Quench has recognised the gunnery opposite. He has moved his crews back ten metres.
+
+[pair.holdfast_quench.fell]
+Holdfast is dead. The Synod guns opposite held their fire for a minute. Nobody ordered it.
+
+[pair.quench_holdfast.fell]
+Quench is dead. Captain Holdfast has asked who signed for the shot. He has been told.
+
+[pair.ebbmark_fuller.meet]
+Ebbmark and Fuller are both out on the flanks. Each still owes the other, and neither agrees which way.
+Captain Fuller sends regards to Captain Ebbmark by an irregular channel. No reply is logged.
+
+[pair.ebbmark_fuller.fell]
+Ebbmark is dead. Captain Fuller's Tinder broke contact soon after, without orders.
+
+[pair.fuller_ebbmark.fell]
+Fuller is dead. Captain Ebbmark's report is short and for once about the right subject.
+
+[pair.slackwater_ninefathom.fell]
+Slackwater is dead. Captain Ninefathom has asked for her list of names.
+
+[pair.ninefathom_slackwater.fell]
+Ninefathom is dead. Colonel Slackwater added the name herself and went back to work.
+
+[pair.tuyere_swage.fell]
+Tuyere is dead. Keeper Swage read the Tolerances for both machines tonight.
+
+[pair.swage_tuyere.fell]
+Swage is dead. Senior Keeper Tuyere has asked that Unpaid Debt be recovered, whatever the cost.
+
+[pair.clinker_aud-marrow.meet]
+Clinker's levy is escorting Aud-Marrow's walker again. He has put it in writing that he objects.

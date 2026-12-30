@@ -1,0 +1,108 @@
+# Battle start and end, and battlefield events told by the staff narrator.
+# Format in README.md. {side} and {enemy} read "the League" / "the Synod".
+
+[battle.start.league]
+{world}. Regiments ashore and formed. Tide table posted, out of habit.
+{world}. The cohorts are in place. Brick has been issued; morale is holding regardless.
+{world}. All squads report ready. Nobody has asked what for.
+
+[battle.start.synod]
+{world}. Tolerances read, collars thumbed. The line is set.
+{world}. The Votive is warm and the levy is quiet. Both are good signs.
+{world}. The ledgers are up to date. The rest is in front of us.
+
+[battle.start.attack]
+We are the ones crossing the open ground today.
+Their line is set and waiting. Ours has to walk to it.
+
+[battle.start.defend]
+We hold the ground. They have to come and ask for it.
+Everything worth having is behind us. Keep it there.
+
+[battle.start.out_of_supply]
+The squads go in hungry. They have mentioned it.
+Short rations for the second week. Expect short tempers.
+
+# First battle. A fuel depot on the salt pans.
+[battle.start.saltern_nine]
+Saltern Nine. A relay, a pump head and a row of fuel tanks. Sixth owner pending.
+Saltern Nine. The depot staff have gone below. They've done this before.
+
+[battle.objective.taken.ours]
+{officer} has the {objective}.
+The {objective} is ours. {officer} is already asking what next.
+
+[battle.objective.taken.theirs]
+{enemy} holds the {objective}.
+We've lost the {objective}.
+
+[battle.objective.all_held]
+Every objective is ours. Hold them for one more minute.
+
+[battle.rout.ours]
+{officer}'s squad has broken and is running for our edge.
+{squad} is off the line. {officer} is going back with them.
+
+[battle.rout.theirs]
+Their {squad} has broken.
+An enemy squad is running. Let it, or don't.
+
+[battle.rally.ours]
+{officer} has the squad back in hand.
+{squad} has stopped, turned and counted off.
+
+[battle.left_field.ours]
+{squad} has left the field. They'll be back, fewer.
+
+[battle.destroyed.ours]
+{squad} is gone. No one is answering for it.
+
+[battle.pinned.ours]
+{officer} is pinned and can't move forward.
+{squad} is flat in the dirt and staying there.
+
+[battle.walker.down.league]
+{walker} is down. The crew is out. The lease is void.
+Leasehold {walker} has stopped. The squads near it close up and carry on.
+
+[battle.walker.down.synod]
+{walker} has fallen. The levy near it saw.
+{walker} is down. Its ledger is closed. The line around it is wavering.
+
+[battle.walker.down.enemy]
+Their machine is down.
+The enemy walker has stopped moving.
+
+[battle.time.low]
+One minute. Whatever we hold then is what we hold.
+
+[battle.end.win.league]
+The field is ours. Cords are being counted.
+{world} holds. The regiments want to know if that was the hard part.
+Won. The report will say "as planned". The officers will not.
+
+[battle.end.win.synod]
+The field is ours. The ledgers will take longer.
+{world} holds. Read the names before the Tolerances tonight.
+Won. The Votive stands. So does most of the levy.
+
+[battle.end.win.costly]
+We hold the field and not much else.
+Won, at a price the next battle will have to pay.
+
+[battle.end.loss.league]
+The field is theirs. The regiments are re-embarking in order.
+Lost. We bring out who can walk and the cords of who can't.
+{world} is gone for now. The tide table says there'll be another.
+
+[battle.end.loss.synod]
+The field is theirs. The line withdrew intact; the ground did not come with it.
+Lost. The auditors will want to know why. So do we.
+{world} is gone for now. Bank the fire and count.
+
+[battle.end.draw]
+Nobody holds it. Both sides are too tired to argue.
+Time. Neither line moved enough to matter.
+
+[battle.end.losses]
+Ours: {n} down. Theirs: {m}.

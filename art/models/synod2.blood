@@ -1,0 +1,656 @@
+/// Cinder Synod, second wave: Stoker (support), Slagman (breacher), Bombard kiln (siege), Ore cart (carrier).
+namespace bloodshot.rimkit
+
+/// Stoker: a squat crucible body that carries an open brazier on a yoke pole over its
+/// left shoulder, with a counterweight behind. Its right arm is a bellows.
+priv fn synod_support(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.66, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    // Squat crucible, wider than the line's, with the rim band.
+    tube(mut hull, v(0.0, 0.58, 0.0), v(0.0, 1.36, 0.0), 0.27, 0.44, 6)
+    tube(mut hull, v(0.0, 1.27, 0.0), v(0.0, 1.36, 0.0), 0.46, 0.48, 6)
+    bx(mut hull, v(0.0, 0.6, -0.01), v(0.52, 0.14, 0.28))
+    // Forked post on the left shoulder that the yoke rests in.
+    tube(mut hull, v(0.34, 1.25, -0.05), v(0.36, 2.06, -0.05), 0.12, 0.07, 5)
+    // Left arm steadies the pole.
+    taper(mut hull, v(0.56, 1.3, 0.05), 0.07, 0.08, v(0.5, 1.34, 0.0), 0.09, 0.1)
+    strut(mut hull, v(0.56, 1.3, 0.06), v(0.43, 2.16, 0.3), 0.09, 0.09)
+    put(mut k, mut g, "body", hips, S_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Lid nearly shut: the fire is in the brazier. A thin crescent stays open at the left front.
+    rbx(mut plate, v(-0.05, 1.42, -0.04), v(0.8, 0.09, 0.78), 0.5, -0.1)
+    rbx(mut plate, v(-0.1, 1.5, -0.1), v(0.34, 0.07, 0.4), 0.5, -0.1)
+    // Apron of two unequal slabs over the front.
+    rbx(mut plate, v(0.1, 0.74, 0.27), v(0.3, 0.42, 0.04), -0.12, -0.16)
+    rbx(mut plate, v(-0.2, 0.84, 0.27), v(0.2, 0.3, 0.04), 0.4, -0.16)
+    put(mut k, mut g, "body", hips, S_PLATE, plate)
+    let glow = bloodshot.Mesh3D {}
+    tube(mut glow, v(0.0, 1.33, 0.0), v(0.0, 1.375, 0.0), 0.42, 0.42, 6)
+    // A small banked furnace door: two slits.
+    rbx(mut glow, v(-0.05, 1.08, 0.335), v(0.07, 0.26, 0.05), 0.0, -0.2)
+    rbx(mut glow, v(0.07, 1.08, 0.335), v(0.07, 0.26, 0.05), 0.0, -0.2)
+    put(mut k, mut g, "body", hips, S_GLOW, glow)
+    let dark = bloodshot.Mesh3D {}
+    rbx(mut dark, v(0.01, 1.08, 0.32), v(0.3, 0.36, 0.05), 0.0, -0.2)
+    // Fork prongs, shoulder joint and a hammer hung at the right hip.
+    strut(mut dark, v(0.36, 2.02, -0.12), v(0.36, 2.2, -0.14), 0.04, 0.04)
+    strut(mut dark, v(0.36, 2.02, 0.02), v(0.36, 2.2, 0.04), 0.04, 0.04)
+    tube(mut dark, v(0.44, 1.32, 0.03), v(0.64, 1.32, 0.03), 0.07, 0.07, 6)
+    strut(mut dark, v(-0.33, 0.95, 0.12), v(-0.36, 0.5, 0.16), 0.035, 0.035)
+    put(mut k, mut g, "body", hips, S_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    bx(mut metal, v(-0.36, 0.46, 0.16), v(0.09, 0.1, 0.22))
+    tube(mut metal, v(0.4, 1.3, 0.2), v(0.52, 1.3, 0.26), 0.06, 0.05, 5)
+    tube(mut metal, v(-0.4, 1.3, 0.2), v(-0.5, 1.3, 0.25), 0.06, 0.05, 5)
+    stud(mut metal, v(0.2, 0.9, 0.31), 0.035)
+    stud(mut metal, v(0.0, 0.9, 0.32), 0.035)
+    put(mut k, mut g, "body", hips, S_METAL, metal)
+
+    // Yoke: its own node, pivoting on the fork, so that the brazier can swing.
+    let fork = v(0.36, 2.1, -0.05)
+    let front = v(0.45, 2.42, 1.1)
+    let rear = v(0.3, 1.84, -0.95)
+    let pole = bloodshot.Mesh3D {}
+    strut(mut pole, rear, front, 0.07, 0.07)
+    // Three chains down to the brazier.
+    let bowl = v(0.45, 1.72, 1.1)
+    for i in 0..3 {
+        let a = i.to_f32() * 2.0944 + 0.5
+        tube(mut pole, front.add(v(0.0, -0.03, 0.0)), bowl.add(v(std.f32.cos(a) * 0.38, 0.12, std.f32.sin(a) * 0.38)), 0.014, 0.014, 3)
+    }
+    // Chain to the counterweight.
+    tube(mut pole, rear, rear.add(v(0.0, -0.22, 0.0)), 0.016, 0.016, 3)
+    put(mut k, mut g, "body/yoke", fork, S_DARK, pole)
+    let iron = bloodshot.Mesh3D {}
+    // Brazier: an open hexagonal basket, wider at the lip, on three stub feet.
+    tube(mut iron, bowl.add(v(0.0, -0.22, 0.0)), bowl.add(v(0.0, 0.1, 0.0)), 0.22, 0.42, 6)
+    tube(mut iron, bowl.add(v(0.0, 0.07, 0.0)), bowl.add(v(0.0, 0.14, 0.0)), 0.44, 0.45, 6)
+    tube(mut iron, bowl.add(v(0.0, -0.3, 0.0)), bowl.add(v(0.0, -0.22, 0.0)), 0.07, 0.12, 5)
+    // Counterweight: two unequal ingots.
+    rbx(mut iron, rear.add(v(0.0, -0.32, 0.0)), v(0.24, 0.2, 0.3), 0.3, 0.0)
+    put(mut k, mut g, "body/yoke", fork, S_HULL, iron)
+    let clay = bloodshot.Mesh3D {}
+    rbx(mut clay, rear.add(v(0.02, -0.47, 0.02)), v(0.18, 0.12, 0.22), -0.4, 0.0)
+    // Collars where the pole meets the fork and the ends.
+    strut(mut clay, v(0.354, 2.07, -0.15), v(0.366, 2.125, 0.05), 0.1, 0.1)
+    strut(mut clay, front.add(v(-0.008, -0.02, -0.1)), front, 0.095, 0.095)
+    put(mut k, mut g, "body/yoke", fork, S_PLATE, clay)
+    let coals = bloodshot.Mesh3D {}
+    tube(mut coals, bowl.add(v(0.0, 0.1, 0.0)), bowl.add(v(0.0, 0.15, 0.0)), 0.4, 0.38, 6)
+    ball(mut coals, bowl.add(v(0.06, 0.2, 0.02)), 0.17, v(1.0, 0.8, 1.0), 0u32)
+    ball(mut coals, bowl.add(v(-0.1, 0.16, -0.06)), 0.1, v(1.0, 0.8, 1.0), 0u32)
+    ball(mut coals, bowl.add(v(-0.02, 0.16, 0.13)), 0.09, v(1.0, 0.8, 1.0), 0u32)
+    // Draught slits in the basket wall.
+    for i in 0..3 {
+        let a = i.to_f32() * 2.0944 + 1.57
+        rbx(mut coals, bowl.add(v(std.f32.sin(a) * 0.29, -0.08, std.f32.cos(a) * 0.29)), v(0.07, 0.16, 0.03), a, 0.0)
+    }
+    put(mut k, mut g, "body/yoke", fork, S_GLOW, coals)
+    mark(mut k, mut g, "body/yoke/vent", bowl.add(v(0.0, 0.35, 0.0)))
+    // Second layer: an ingot rack on the back, tool belt, lid handle, ladles and chain on the yoke.
+    let rack = bloodshot.Mesh3D {}
+    rbx(mut rack, v(-0.02, 1.0, -0.4), v(0.5, 0.06, 0.2), 0.0, 0.0)
+    rbx(mut rack, v(-0.02, 0.74, -0.38), v(0.5, 0.06, 0.2), 0.0, 0.0)
+    strut(mut rack, v(-0.26, 0.7, -0.3), v(-0.26, 1.24, -0.36), 0.05, 0.05)
+    strut(mut rack, v(0.22, 0.7, -0.3), v(0.22, 1.24, -0.36), 0.05, 0.05)
+    // Belt.
+    tube(mut rack, v(0.0, 0.66, 0.0), v(0.0, 0.74, 0.0), 0.3, 0.31, 6)
+    put(mut k, mut g, "body", hips, S_HULL, rack)
+    let ingot = bloodshot.Mesh3D {}
+    rbx(mut ingot, v(-0.14, 1.08, -0.4), v(0.2, 0.1, 0.14), 0.1, 0.0)
+    rbx(mut ingot, v(0.1, 1.08, -0.41), v(0.18, 0.1, 0.14), -0.15, 0.0)
+    rbx(mut ingot, v(-0.02, 1.18, -0.4), v(0.2, 0.1, 0.14), 0.3, 0.0)
+    rbx(mut ingot, v(0.0, 0.82, -0.39), v(0.3, 0.1, 0.14), 0.0, 0.0)
+    // Tongs on the belt, left; rivets down the apron.
+    strut(mut ingot, v(0.3, 0.72, 0.16), v(0.34, 0.36, 0.22), 0.03, 0.03)
+    strut(mut ingot, v(0.3, 0.72, 0.16), v(0.27, 0.36, 0.25), 0.03, 0.03)
+    stud(mut ingot, v(0.2, 0.62, 0.33), 0.03)
+    stud(mut ingot, v(0.0, 0.62, 0.34), 0.03)
+    stud(mut ingot, v(-0.2, 0.74, 0.31), 0.03)
+    put(mut k, mut g, "body", hips, S_METAL, ingot)
+    let bits = bloodshot.Mesh3D {}
+    // Lid handle, pouch, hose from the body to the bellows, knee wraps.
+    hose(mut bits, [v(-0.2, 1.52, 0.0), v(-0.2, 1.62, -0.06), v(0.0, 1.63, -0.16), v(0.02, 1.53, -0.18)], 0.022, 4)
+    bx(mut bits, v(-0.14, 0.7, 0.29), v(0.16, 0.16, 0.08))
+    hose(mut bits, [v(-0.3, 0.95, -0.12), v(-0.48, 0.92, -0.2), v(-0.58, 1.05, -0.22)], 0.04, 4)
+    put(mut k, mut g, "body", hips, S_DARK, bits)
+    let patch = bloodshot.Mesh3D {}
+    rbx(mut patch, v(0.24, 1.1, 0.25), v(0.16, 0.2, 0.03), -0.52, -0.2)
+    rbx(mut patch, v(-0.36, 1.42, 0.1), v(0.22, 0.06, 0.3), 0.0, 0.3)
+    put(mut k, mut g, "body", hips, S_PLATE, patch)
+    let ychain = bloodshot.Mesh3D {}
+    // Two ladles and a rake hang from the rear half of the pole; a wrap of chain at the fork.
+    let q1 = rear.add(front.sub(rear).mul(0.16))
+    let q2 = rear.add(front.sub(rear).mul(0.3))
+    tube(mut ychain, q1, q1.add(v(0.0, -0.34, 0.0)), 0.014, 0.014, 3)
+    tube(mut ychain, q2, q2.add(v(0.0, -0.26, 0.0)), 0.014, 0.014, 3)
+    strut(mut ychain, v(0.354, 2.045, -0.2), v(0.354, 2.045, -0.14), 0.12, 0.12)
+    put(mut k, mut g, "body/yoke", fork, S_DARK, ychain)
+    let ladle = bloodshot.Mesh3D {}
+    tube(mut ladle, q1.add(v(0.0, -0.46, 0.0)), q1.add(v(0.0, -0.34, 0.0)), 0.05, 0.09, 5)
+    tube(mut ladle, q2.add(v(0.0, -0.36, 0.0)), q2.add(v(0.0, -0.26, 0.0)), 0.04, 0.075, 5)
+    put(mut k, mut g, "body/yoke", fork, S_METAL, ladle)
+    if officer { synod_crook(mut k, mut g, "body", hips, v(-0.28, 1.4, -0.36), 1.1) }
+
+    synod_leg(mut k, mut g, "body/leg_l", 0.21, 0.66, 0.115)
+    synod_leg(mut k, mut g, "body/leg_r", -0.21, 0.66, 0.115)
+
+    // Bellows arm on the right: two boards hinged at the nozzle, pleats between.
+    let sh = v(-0.5, 1.15, 0.0)
+    let board = bloodshot.Mesh3D {}
+    let top = at(-0.58, 1.3, 0.05).pitch(0.2)
+    let bot = at(-0.58, 1.02, 0.05).pitch(-0.2)
+    board.push_box_xform(v(0.3, 0.04, 0.62), top, 1.0)
+    board.push_box_xform(v(0.3, 0.04, 0.62), bot, 1.0)
+    put(mut k, mut g, "body/arms", sh, S_PLATE, board)
+    let pleat = bloodshot.Mesh3D {}
+    // Pleats: a wedge that is tall at the back and closes toward the nozzle.
+    let wedge = bloodshot.Mesh3D {}
+    taper(mut wedge, v(0.0, -0.3, 0.0), 0.12, 0.17, v(0.0, 0.3, 0.0), 0.12, 0.03)
+    pleat.push_mesh(wedge, at(-0.58, 1.16, 0.06).pitch(HALF_PI))
+    tube(mut pleat, v(-0.3, 1.15, 0.0), v(-0.44, 1.15, 0.0), 0.085, 0.085, 6)
+    put(mut k, mut g, "body/arms", sh, S_DARK, pleat)
+    let nozzle = bloodshot.Mesh3D {}
+    tube(mut nozzle, v(-0.58, 1.16, 0.34), v(-0.58, 1.16, 0.78), 0.07, 0.04, 6)
+    bx(mut nozzle, v(-0.58, 1.16, 0.37), v(0.2, 0.16, 0.1))
+    put(mut k, mut g, "body/arms", sh, S_HULL, nozzle)
+    let ring = bloodshot.Mesh3D {}
+    tube(mut ring, v(-0.58, 1.16, 0.56), v(-0.58, 1.16, 0.6), 0.075, 0.075, 6)
+    // Handle bar on the upper board.
+    strut(mut ring, v(-0.7, 1.41, -0.2), v(-0.46, 1.41, -0.2), 0.03, 0.03)
+    put(mut k, mut g, "body/arms", sh, S_METAL, ring)
+    let tip = bloodshot.Mesh3D {}
+    tube(mut tip, v(-0.58, 1.16, 0.76), v(-0.58, 1.16, 0.81), 0.035, 0.035, 6)
+    put(mut k, mut g, "body/arms", sh, S_GLOW, tip)
+    mark(mut k, mut g, "body/arms/muzzle", v(-0.58, 1.16, 0.83))
+}
+
+/// Slagman: a hunched crucible whose front is one thick mantlet slab set off to the left,
+/// with a glowing slit across it. The right arm swings a pick-hammer that spits slag.
+priv fn synod_breacher(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.66, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    // Crucible leaning into the plate.
+    tube(mut hull, v(0.0, 0.58, -0.04), v(0.0, 1.4, 0.08), 0.26, 0.42, 6)
+    tube(mut hull, v(0.0, 1.31, 0.07), v(0.0, 1.4, 0.08), 0.44, 0.46, 6)
+    bx(mut hull, v(0.0, 0.6, -0.03), v(0.54, 0.14, 0.3))
+    // Stub stack, rear right.
+    tube(mut hull, v(-0.26, 1.2, -0.26), v(-0.3, 1.72, -0.34), 0.1, 0.12, 5)
+    // Two unequal arms that carry the mantlet.
+    strut(mut hull, v(0.34, 1.2, 0.2), v(0.34, 1.3, 0.52), 0.1, 0.1)
+    strut(mut hull, v(-0.05, 0.8, 0.2), v(0.0, 0.7, 0.5), 0.09, 0.09)
+    put(mut k, mut g, "body", hips, S_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // The mantlet: three thick slabs in a stepped outline, upper and lower halves parted by the slit.
+    rbx(mut plate, v(0.14, 0.68, 0.6), v(0.92, 0.88, 0.14), 0.12, -0.1)
+    rbx(mut plate, v(0.14, 1.5, 0.68), v(0.92, 0.5, 0.14), 0.12, -0.1)
+    rbx(mut plate, v(0.38, 1.86, 0.72), v(0.44, 0.26, 0.12), 0.12, -0.1)
+    // Lid pulled forward over the mouth.
+    rbx(mut plate, v(-0.08, 1.48, 0.0), v(0.6, 0.09, 0.56), 0.4, -0.14)
+    put(mut k, mut g, "body", hips, S_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    // Recessed band behind the slit, ribs on the face, soot band on the stack.
+    rbx(mut dark, v(0.14, 1.18, 0.62), v(0.86, 0.2, 0.08), 0.12, -0.1)
+    rbx(mut dark, v(-0.2, 0.68, 0.7), v(0.07, 0.8, 0.06), 0.12, -0.1)
+    rbx(mut dark, v(0.5, 0.68, 0.62), v(0.07, 0.8, 0.06), 0.12, -0.1)
+    rbx(mut dark, v(0.14, 0.26, 0.61), v(0.96, 0.08, 0.17), 0.12, -0.1)
+    tube(mut dark, v(-0.29, 1.6, -0.32), v(-0.3, 1.7, -0.34), 0.125, 0.13, 5)
+    put(mut k, mut g, "body", hips, S_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    // Bolts along the slabs' edges and a tow ring.
+    stud(mut metal, v(-0.24, 1.66, 0.76), 0.045)
+    stud(mut metal, v(0.14, 1.66, 0.71), 0.045)
+    stud(mut metal, v(0.52, 1.66, 0.67), 0.045)
+    stud(mut metal, v(-0.24, 1.0, 0.72), 0.045)
+    stud(mut metal, v(0.52, 1.0, 0.62), 0.045)
+    stud(mut metal, v(0.14, 0.4, 0.72), 0.045)
+    hoopx(mut metal, at(0.14, 0.62, 0.72).pitch(HALF_PI).yaw(0.12), 0.08, 0.02, 6, 3)
+    tube(mut metal, v(0.4, 1.34, 0.22), v(0.52, 1.34, 0.28), 0.06, 0.05, 5)
+    put(mut k, mut g, "body", hips, S_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    // The slit across the plate, the mouth crescent and the stack.
+    rbx(mut glow, v(0.14, 1.18, 0.66), v(0.82, 0.13, 0.06), 0.12, -0.1)
+    tube(mut glow, v(0.0, 1.37, 0.08), v(0.0, 1.42, 0.08), 0.4, 0.4, 6)
+    tube(mut glow, v(-0.3, 1.7, -0.34), v(-0.302, 1.75, -0.343), 0.085, 0.085, 5)
+    put(mut k, mut g, "body", hips, S_GLOW, glow)
+    // Second layer: fuel hopper and counterweight behind, chains and straps on the mantlet,
+    // a corner that broke off and was bolted back askew.
+    let back = bloodshot.Mesh3D {}
+    rbx(mut back, v(0.08, 1.02, -0.38), v(0.42, 0.5, 0.22), 0.0, 0.1)
+    rbx(mut back, v(0.42, 0.95, -0.3), v(0.2, 0.34, 0.26), 0.3, 0.0)
+    strut(mut back, v(-0.36, 1.2, 0.2), v(-0.3, 1.24, 0.5), 0.09, 0.09)
+    put(mut k, mut g, "body", hips, S_HULL, back)
+    let chip = bloodshot.Mesh3D {}
+    rbx(mut chip, v(-0.3, 0.42, 0.74), v(0.3, 0.36, 0.13), 0.3, -0.16)
+    rbx(mut chip, v(0.28, 0.72, 0.2), v(0.22, 0.3, 0.04), -0.35, 0.15)
+    rbx(mut chip, v(-0.62, 1.48, 0.02), v(0.2, 0.07, 0.36), 0.0, 0.3)
+    put(mut k, mut g, "body", hips, S_PLATE, chip)
+    let chain = bloodshot.Mesh3D {}
+    tube(mut chain, v(-0.26, 1.72, 0.7), v(-0.3, 1.42, 0.3), 0.022, 0.022, 3)
+    tube(mut chain, v(0.56, 1.72, 0.6), v(0.38, 1.42, 0.24), 0.022, 0.022, 3)
+    hose(mut chain, [v(-0.08, 1.24, -0.46), v(-0.26, 1.34, -0.44), v(-0.28, 1.3, -0.36)], 0.04, 4)
+    bx(mut chain, v(0.08, 1.02, -0.5), v(0.3, 0.3, 0.03))
+    put(mut k, mut g, "body", hips, S_DARK, chain)
+    let strap = bloodshot.Mesh3D {}
+    rbx(mut strap, v(0.14, 0.9, 0.64), v(0.96, 0.05, 0.16), 0.12, -0.1)
+    rbx(mut strap, v(0.14, 1.42, 0.7), v(0.96, 0.05, 0.16), 0.12, -0.1)
+    stud(mut strap, v(-0.38, 0.52, 0.84), 0.04)
+    stud(mut strap, v(-0.22, 0.34, 0.8), 0.04)
+    put(mut k, mut g, "body", hips, S_METAL, strap)
+    let ember = bloodshot.Mesh3D {}
+    bx(mut ember, v(0.0, 1.02, -0.515), v(0.04, 0.26, 0.02))
+    bx(mut ember, v(0.1, 1.02, -0.515), v(0.04, 0.26, 0.02))
+    bx(mut ember, v(0.2, 1.02, -0.515), v(0.04, 0.26, 0.02))
+    put(mut k, mut g, "body", hips, S_GLOW, ember)
+    mark(mut k, mut g, "body/vent", v(-0.3, 1.78, -0.34))
+    if officer { synod_crook(mut k, mut g, "body", hips, v(0.24, 1.42, -0.32), 1.0) }
+
+    synod_leg(mut k, mut g, "body/leg_l", 0.22, 0.66, 0.125)
+    synod_leg(mut k, mut g, "body/leg_r", -0.22, 0.66, 0.125)
+
+    // Pick-hammer arm: raised, the head above and ahead of the body.
+    let sh = v(-0.5, 1.28, 0.0)
+    let head = v(-0.62, 2.0, 0.62)
+    let arm = bloodshot.Mesh3D {}
+    bx(mut arm, v(-0.54, 1.28, 0.0), v(0.24, 0.3, 0.34))
+    strut(mut arm, v(-0.58, 1.3, 0.04), v(-0.6, 1.62, 0.3), 0.14, 0.14)
+    // Hammer head: a block with a blunt face behind.
+    rbx(mut arm, head, v(0.2, 0.22, 0.4), 0.0, 0.5)
+    put(mut k, mut g, "body/arms", sh, S_HULL, arm)
+    let haft = bloodshot.Mesh3D {}
+    strut(mut haft, v(-0.6, 1.5, 0.2), head, 0.06, 0.06)
+    tube(mut haft, v(-0.3, 1.28, 0.0), v(-0.44, 1.28, 0.0), 0.09, 0.09, 6)
+    put(mut k, mut g, "body/arms", sh, S_DARK, haft)
+    let pick = bloodshot.Mesh3D {}
+    // The pick: a tapered spike forward and down from the head; bands on the haft.
+    let spike = bloodshot.Mesh3D {}
+    taper(mut spike, v(0.0, 0.0, 0.0), 0.07, 0.07, v(0.0, 0.42, 0.0), 0.02, 0.02)
+    pick.push_mesh(spike, at(head.x, head.y - 0.08, head.z + 0.16).pitch(HALF_PI + 0.5))
+    tube(mut pick, v(-0.6, 1.72, 0.38), v(-0.605, 1.78, 0.43), 0.055, 0.055, 5)
+    put(mut k, mut g, "body/arms", sh, S_METAL, pick)
+    let guard = bloodshot.Mesh3D {}
+    rbx(mut guard, v(-0.68, 1.42, 0.08), v(0.06, 0.34, 0.36), 0.0, -0.6)
+    put(mut k, mut g, "body/arms", sh, S_PLATE, guard)
+    let tip = bloodshot.Mesh3D {}
+    // Slag port in the head, between hammer and pick.
+    rbx(mut tip, head.add(v(0.0, -0.02, 0.03)), v(0.215, 0.07, 0.2), 0.0, 0.5)
+    put(mut k, mut g, "body/arms", sh, S_GLOW, tip)
+    mark(mut k, mut g, "body/arms/muzzle", head.add(v(0.0, -0.3, 0.44)))
+}
+
+/// A simplified Synod crew automaton with feet at `c`, for vehicle decks.
+priv fn synod_crew(mut hull: bloodshot.Mesh3D, mut plate: bloodshot.Mesh3D, mut glow: bloodshot.Mesh3D, c: bloodshot.V3, yaw: f32) {
+    taper(mut hull, c.add(v(0.17, 0.0, 0.03)), 0.1, 0.16, c.add(v(0.17, 0.62, 0.0)), 0.1, 0.1)
+    taper(mut hull, c.add(v(-0.17, 0.0, 0.03)), 0.1, 0.16, c.add(v(-0.17, 0.62, 0.0)), 0.1, 0.1)
+    tube(mut hull, c.add(v(0.0, 0.55, 0.0)), c.add(v(0.0, 1.35, 0.0)), 0.22, 0.38, 6)
+    tube(mut hull, c.add(v(0.3 * std.f32.cos(yaw), 1.2, -0.3 * std.f32.sin(yaw))), c.add(v(0.36 * std.f32.cos(yaw), 1.8, -0.36 * std.f32.sin(yaw))), 0.07, 0.1, 5)
+    rbx(mut plate, c.add(v(-0.12, 1.44, -0.1)), v(0.44, 0.08, 0.44), 0.5 + yaw, -0.25)
+    tube(mut glow, c.add(v(0.0, 1.32, 0.0)), c.add(v(0.0, 1.37, 0.0)), 0.36, 0.36, 6)
+    rbx(mut glow, c.add(v(0.3 * std.f32.sin(yaw), 0.98, 0.3 * std.f32.cos(yaw))), v(0.26, 0.38, 0.05), yaw, -0.2)
+}
+
+/// Bombard kiln: a bottle kiln on a sledge of two unequal runners. Its chimney is the
+/// barrel, raked steeply forward and propped from the left; shells stand racked on the
+/// right; the breech door glows at the back. Two crew ride the deck.
+priv fn synod_siege(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let base = v(0.0, 0.5, 0.0)
+    let trunnion = v(0.15, 2.55, -0.75)
+    let lift = at(0.15, 2.55, -0.75).pitch(-0.87)
+    let hull = bloodshot.Mesh3D {}
+    // Runners: the left is longer and turns up higher.
+    strut(mut hull, v(0.98, 0.15, -2.2), v(0.98, 0.15, 1.8), 0.34, 0.3)
+    strut(mut hull, v(0.98, 0.15, 1.7), v(0.98, 0.72, 2.45), 0.34, 0.26)
+    strut(mut hull, v(-0.92, 0.15, -1.8), v(-0.92, 0.15, 1.5), 0.34, 0.3)
+    strut(mut hull, v(-0.92, 0.15, 1.4), v(-0.92, 0.5, 2.0), 0.34, 0.26)
+    bx(mut hull, v(0.03, 0.36, -1.45), v(2.1, 0.16, 0.3))
+    bx(mut hull, v(0.03, 0.36, 0.0), v(2.1, 0.16, 0.3))
+    bx(mut hull, v(0.03, 0.36, 1.15), v(2.1, 0.16, 0.3))
+    // Kiln: octagonal bottle whose neck leans into the barrel.
+    tube(mut hull, v(0.1, 0.5, -0.95), v(0.1, 1.95, -0.95), 1.02, 0.88, 8)
+    tube(mut hull, v(0.1, 1.95, -0.95), v(0.15, 2.7, -0.7), 0.88, 0.5, 8)
+    // Small stack at the rear left corner.
+    tube(mut hull, v(0.86, 1.5, -1.62), v(0.96, 3.2, -1.82), 0.14, 0.19, 5)
+    tube(mut hull, v(0.8, 1.3, -1.55), v(0.87, 1.75, -1.64), 0.26, 0.2, 5)
+    // Prop: two legs from the long runner up to a yoke under the barrel.
+    let rest = lift.point(v(0.1, -0.32, 2.3))
+    strut(mut hull, v(0.98, 0.3, 1.5), rest, 0.16, 0.16)
+    strut(mut hull, v(0.98, 0.3, 0.25), rest, 0.16, 0.16)
+    put(mut k, mut g, "hull", base, S_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Deck slab, askew; brick courses round the kiln; a brow over the door; a leaning side shield.
+    rbx(mut plate, v(0.03, 0.49, -0.05), v(1.9, 0.1, 3.5), 0.03, 0.0)
+    tube(mut plate, v(0.1, 0.86, -0.95), v(0.1, 1.04, -0.95), 1.03, 1.02, 8)
+    tube(mut plate, v(0.1, 1.62, -0.95), v(0.1, 1.76, -0.95), 0.96, 0.94, 8)
+    rbx(mut plate, v(0.1, 1.72, -1.98), v(1.0, 0.14, 0.34), 0.0, -0.35)
+    rbx(mut plate, v(1.12, 1.15, 0.9), v(0.1, 1.3, 1.5), 0.0, 0.0)
+    rbx(mut plate, v(1.12, 1.95, 0.6), v(0.1, 0.34, 0.7), 0.0, 0.0)
+    // Rain cap on the small stack.
+    rbx(mut plate, v(0.98, 3.42, -1.86), v(0.46, 0.05, 0.46), 0.3, -0.25)
+    put(mut k, mut g, "hull", base, S_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    // Door frame and grate, soot bands, runner shoes, the drag chain at the front.
+    bx(mut dark, v(0.1, 1.15, -1.95), v(0.98, 1.06, 0.08))
+    bx(mut dark, v(0.1, 1.15, -2.02), v(0.06, 0.92, 0.06))
+    bx(mut dark, v(0.1, 1.32, -2.02), v(0.84, 0.06, 0.06))
+    bx(mut dark, v(0.1, 0.98, -2.02), v(0.84, 0.06, 0.06))
+    tube(mut dark, v(0.95, 3.0, -1.8), v(0.96, 3.16, -1.82), 0.2, 0.205, 5)
+    strut(mut dark, v(0.98, 0.02, -2.2), v(0.98, 0.02, 1.8), 0.38, 0.05)
+    strut(mut dark, v(-0.92, 0.02, -1.8), v(-0.92, 0.02, 1.5), 0.38, 0.05)
+    hose(mut dark, [v(0.98, 0.72, 2.4), v(0.4, 0.2, 2.7), v(-0.3, 0.12, 2.75), v(-0.92, 0.5, 1.98)], 0.045, 4)
+    strut(mut dark, v(0.86, 3.2, -1.74), v(0.86, 3.4, -1.74), 0.03, 0.03)
+    strut(mut dark, v(1.08, 3.2, -1.9), v(1.1, 3.4, -1.94), 0.03, 0.03)
+    put(mut k, mut g, "hull", base, S_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    // Shell rack on the right: four shells standing in a rail.
+    for i in 0..4 {
+        let z = -0.1 + i.to_f32() * 0.44
+        tube(mut metal, v(-0.98, 0.54, z), v(-0.98, 1.2, z), 0.17, 0.17, 6)
+        tube(mut metal, v(-0.98, 1.2, z), v(-0.98, 1.5, z), 0.17, 0.04, 6)
+    }
+    // Door hinges, yoke pin, bolts on the shield, a rammer leaning on the kiln.
+    tube(mut metal, v(0.62, 1.5, -2.0), v(0.62, 1.66, -2.0), 0.05, 0.05, 5)
+    tube(mut metal, v(0.62, 0.7, -2.0), v(0.62, 0.86, -2.0), 0.05, 0.05, 5)
+    tube(mut metal, rest.add(v(-0.3, 0.0, 0.0)), rest.add(v(0.25, 0.0, 0.0)), 0.07, 0.07, 5)
+    stud(mut metal, v(1.19, 1.6, 0.4), 0.06)
+    stud(mut metal, v(1.19, 1.6, 1.4), 0.06)
+    stud(mut metal, v(1.19, 0.75, 0.4), 0.06)
+    stud(mut metal, v(1.19, 0.75, 1.4), 0.06)
+    tube(mut metal, v(-0.5, 0.54, -0.15), v(-0.75, 2.5, -0.5), 0.035, 0.035, 4)
+    tube(mut metal, v(-0.72, 2.3, -0.47), v(-0.76, 2.56, -0.51), 0.1, 0.1, 6)
+    put(mut k, mut g, "hull", base, S_METAL, metal)
+    let rail = bloodshot.Mesh3D {}
+    strut(mut rail, v(-1.17, 0.95, -0.35), v(-1.17, 0.95, 1.45), 0.05, 0.08)
+    strut(mut rail, v(-0.8, 0.95, -0.35), v(-1.17, 0.95, -0.35), 0.05, 0.08)
+    strut(mut rail, v(-0.8, 0.95, 1.45), v(-1.17, 0.95, 1.45), 0.05, 0.08)
+    put(mut k, mut g, "hull", base, S_HULL, rail)
+    let glow = bloodshot.Mesh3D {}
+    // Breech door; three slits up the kiln's right side; the stack.
+    bx(mut glow, v(0.1, 1.15, -1.97), v(0.84, 0.92, 0.06))
+    rbx(mut glow, v(-0.86, 1.3, -0.95), v(0.08, 0.7, 0.14), 0.0, 0.0)
+    rbx(mut glow, v(-0.8, 1.3, -1.25), v(0.08, 0.6, 0.12), -0.4, 0.0)
+    rbx(mut glow, v(-0.8, 1.3, -0.65), v(0.08, 0.6, 0.12), 0.4, 0.0)
+    tube(mut glow, v(0.96, 3.17, -1.82), v(0.962, 3.24, -1.826), 0.14, 0.14, 5)
+    put(mut k, mut g, "hull", base, S_GLOW, glow)
+    // Crew: one at the front left behind the shield, one by the shells.
+    let ch = bloodshot.Mesh3D {}
+    let cp = bloodshot.Mesh3D {}
+    let cg = bloodshot.Mesh3D {}
+    synod_crew(mut ch, mut cp, mut cg, v(0.5, 0.54, 1.15), 0.3)
+    synod_crew(mut ch, mut cp, mut cg, v(-0.35, 0.54, 0.75), -0.5)
+    put(mut k, mut g, "hull", base, S_HULL, ch)
+    put(mut k, mut g, "hull", base, S_PLATE, cp)
+    put(mut k, mut g, "hull", base, S_GLOW, cg)
+    // Second layer: buttresses, rear spades, a winch and coal on the deck, elevating
+    // quadrant, flue, lantern post, crates.
+    let sh = bloodshot.Mesh3D {}
+    for i in 0..4 {
+        let a = 0.785 + i.to_f32() * HALF_PI
+        strut(mut sh, v(0.1 + std.f32.cos(a) * 1.2, 0.5, -0.95 + std.f32.sin(a) * 1.2), v(0.1 + std.f32.cos(a) * 0.86, 1.9, -0.95 + std.f32.sin(a) * 0.86), 0.16, 0.2)
+    }
+    taper(mut sh, v(0.98, -0.3, -2.75), 0.24, 0.05, v(0.98, 0.4, -2.2), 0.14, 0.1)
+    taper(mut sh, v(-0.92, -0.3, -2.3), 0.24, 0.05, v(-0.92, 0.4, -1.8), 0.14, 0.1)
+    // Winch drum on the front deck and its two cheeks.
+    bx(mut sh, v(-0.2, 0.74, 1.5), v(0.08, 0.4, 0.3))
+    bx(mut sh, v(0.5, 0.74, 1.5), v(0.08, 0.4, 0.3))
+    // Lantern post at the front right.
+    tube(mut sh, v(-0.8, 0.54, 1.55), v(-0.84, 2.2, 1.6), 0.045, 0.035, 4)
+    put(mut k, mut g, "hull", base, S_HULL, sh)
+    let sp = bloodshot.Mesh3D {}
+    // Third brick course, crates, a clay cowl over the winch, runner tip caps.
+    tube(mut sp, v(0.1, 1.26, -0.95), v(0.1, 1.36, -0.95), 0.985, 0.975, 8)
+    rbx(mut sp, v(-0.5, 0.74, -0.05), v(0.4, 0.4, 0.4), 0.3, 0.0)
+    rbx(mut sp, v(-0.46, 1.08, -0.05), v(0.3, 0.26, 0.3), -0.2, 0.0)
+    strut(mut sp, v(0.98, 0.62, 2.3), v(0.98, 0.78, 2.52), 0.38, 0.2)
+    rbx(mut sp, v(-0.86, 2.36, 1.62), v(0.3, 0.04, 0.3), 0.3, -0.2)
+    put(mut k, mut g, "hull", base, S_PLATE, sp)
+    let sd = bloodshot.Mesh3D {}
+    // Coal heap by the door, flue from the kiln to the stack, chain from the winch up to the yoke.
+    lump(mut sd, v(0.5, 0.6, -2.0), 0.3, v(1.2, 0.5, 1.0), 0.3, 0.0, 0u32)
+    lump(mut sd, v(0.72, 0.58, -1.75), 0.2, v(1.0, 0.6, 1.0), 1.0, 0.0, 0u32)
+    hose(mut sd, [v(0.75, 1.5, -1.3), v(0.95, 1.7, -1.5), v(0.87, 1.9, -1.64)], 0.1, 5)
+    tube(mut sd, v(0.15, 0.78, 1.5), rest.add(v(0.0, -0.06, 0.0)), 0.025, 0.025, 3)
+    strut(mut sd, v(0.98, 0.3, 0.9), v(0.75, 1.9, 0.75), 0.08, 0.08)
+    put(mut k, mut g, "hull", base, S_DARK, sd)
+    let sm = bloodshot.Mesh3D {}
+    // Winch drum and crank, elevating quadrant beside the neck, rivet ring round the kiln, shovel.
+    tube(mut sm, v(-0.16, 0.78, 1.5), v(0.46, 0.78, 1.5), 0.13, 0.13, 6)
+    strut(mut sm, v(-0.26, 0.78, 1.5), v(-0.26, 1.0, 1.62), 0.03, 0.03)
+    tube(mut sm, v(-0.42, 2.5, -0.75), v(-0.36, 2.5, -0.75), 0.6, 0.6, 10)
+    for i in 0..8 {
+        let a = i.to_f32() * 0.785 + 0.39
+        stud(mut sm, v(0.1 + std.f32.cos(a) * 0.93, 1.5, -0.95 + std.f32.sin(a) * 0.93), 0.06)
+    }
+    tube(mut sm, v(0.3, 0.56, -2.3), v(0.9, 1.5, -2.06), 0.03, 0.03, 4)
+    rbx(mut sm, v(0.28, 0.6, -2.32), v(0.22, 0.04, 0.26), 0.3, -0.5)
+    put(mut k, mut g, "hull", base, S_METAL, sm)
+    let sg = bloodshot.Mesh3D {}
+    tube(mut sg, v(-0.86, 2.08, 1.62), v(-0.86, 2.32, 1.62), 0.07, 0.1, 5)
+    put(mut k, mut g, "hull", base, S_GLOW, sg)
+    mark(mut k, mut g, "hull/vent", v(0.96, 3.3, -1.82))
+
+    // The chimney barrel, authored raised 50 degrees; the node itself is unrotated.
+    let bu = bloodshot.Mesh3D {}
+    tube(mut bu, v(0.0, 0.0, -0.2), v(0.0, 0.0, 4.3), 0.46, 0.3, 6)
+    tube(mut bu, v(0.0, 0.0, 4.2), v(0.0, 0.0, 4.6), 0.36, 0.42, 6)
+    tube(mut bu, v(0.0, 0.0, -0.1), v(0.0, 0.0, 0.5), 0.56, 0.52, 6)
+    let barrel = bloodshot.Mesh3D {}
+    barrel.push_mesh(bu, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_HULL, barrel)
+    let hu = bloodshot.Mesh3D {}
+    tube(mut hu, v(0.0, 0.0, 1.2), v(0.0, 0.0, 1.38), 0.43, 0.42, 6)
+    tube(mut hu, v(0.0, 0.0, 2.3), v(0.0, 0.0, 2.46), 0.375, 0.365, 6)
+    tube(mut hu, v(0.0, 0.0, 3.4), v(0.0, 0.0, 3.54), 0.335, 0.325, 6)
+    // Ladder rungs up the right side for the sweep.
+    for i in 0..5 {
+        let z = 0.8 + i.to_f32() * 0.6
+        strut(mut hu, v(-0.34, 0.1, z), v(-0.5, 0.1, z), 0.04, 0.04)
+    }
+    let hoops = bloodshot.Mesh3D {}
+    hoops.push_mesh(hu, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_METAL, hoops)
+    let pu = bloodshot.Mesh3D {}
+    // Clay collar with fins at the root, and a cowl plate over the muzzle.
+    bx(mut pu, v(0.0, 0.0, 0.75), v(1.3, 0.1, 0.4))
+    bx(mut pu, v(0.0, 0.0, 0.75), v(0.1, 1.3, 0.4))
+    pu.push_box_xform(v(0.7, 0.06, 0.6), at(0.05, 0.47, 4.5).pitch(-0.2), 1.0)
+    let fins = bloodshot.Mesh3D {}
+    fins.push_mesh(pu, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_PLATE, fins)
+    let du = bloodshot.Mesh3D {}
+    tube(mut du, v(0.0, 0.0, 3.95), v(0.0, 0.0, 4.2), 0.335, 0.33, 6)
+    let soot = bloodshot.Mesh3D {}
+    soot.push_mesh(du, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_DARK, soot)
+    let tu = bloodshot.Mesh3D {}
+    tube(mut tu, v(0.0, 0.0, 4.56), v(0.0, 0.0, 4.64), 0.33, 0.33, 6)
+    bx(mut tu, v(0.0, 0.42, 1.85), v(0.12, 0.06, 0.7))
+    let tip = bloodshot.Mesh3D {}
+    tip.push_mesh(tu, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_GLOW, tip)
+    // Barrel trim: cradle rails underneath, a sighting vane, cowl struts and a second soot band.
+    let ru = bloodshot.Mesh3D {}
+    strut(mut ru, v(0.3, -0.34, 0.2), v(0.2, -0.3, 2.6), 0.07, 0.1)
+    strut(mut ru, v(-0.3, -0.34, 0.2), v(-0.2, -0.3, 2.6), 0.07, 0.1)
+    tube(mut ru, v(0.0, 0.0, 2.9), v(0.0, 0.0, 3.0), 0.35, 0.345, 6)
+    strut(mut ru, v(0.22, 0.3, 4.3), v(0.3, 0.46, 4.5), 0.03, 0.03)
+    strut(mut ru, v(-0.2, 0.3, 4.3), v(-0.22, 0.46, 4.5), 0.03, 0.03)
+    let rails = bloodshot.Mesh3D {}
+    rails.push_mesh(ru, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_DARK, rails)
+    let vu = bloodshot.Mesh3D {}
+    strut(mut vu, v(0.4, 0.1, 1.3), v(0.62, 0.3, 1.3), 0.03, 0.03)
+    bx(mut vu, v(0.64, 0.4, 1.3), v(0.03, 0.24, 0.3))
+    for i in 0..6 {
+        stud(mut vu, v(std.f32.cos(i.to_f32() * 1.047) * 0.55, std.f32.sin(i.to_f32() * 1.047) * 0.55, 0.2), 0.05)
+    }
+    let vane = bloodshot.Mesh3D {}
+    vane.push_mesh(vu, lift)
+    put(mut k, mut g, "hull/gun", trunnion, S_METAL, vane)
+    mark(mut k, mut g, "hull/gun/muzzle", lift.point(v(0.0, 0.0, 4.7)))
+}
+
+/// A solid forged wheel on the cart: an octagonal disc with a hub and four lugs.
+priv fn synod_wheel(mut k: Kit, mut g: bloodshot.Geometry3D, tag: str, x: f32, y: f32, z: f32, r: f32) {
+    let c = v(x, y, z)
+    let out = if x > 0.0 { 1.0 } else { -1.0 }
+    let disc = bloodshot.Mesh3D {}
+    tube(mut disc, v(x - 0.16, y, z), v(x + 0.16, y, z), r, r, 8)
+    put(mut k, mut g, "hull/wheel_${tag}", c, S_HULL, disc)
+    let tyre = bloodshot.Mesh3D {}
+    tube(mut tyre, v(x - 0.2, y, z), v(x + 0.2, y, z), r * 0.8, r * 0.8, 8)
+    put(mut k, mut g, "hull/wheel_${tag}", c, S_DARK, tyre)
+    let hub = bloodshot.Mesh3D {}
+    tube(mut hub, v(x, y, z), v(x + out * 0.3, y, z), r * 0.3, r * 0.2, 6)
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI + 0.4
+        stud(mut hub, v(x + out * 0.2, y + std.f32.sin(a) * r * 0.55, z + std.f32.cos(a) * r * 0.55), r * 0.1)
+    }
+    put(mut k, mut g, "hull/wheel_${tag}", c, S_METAL, hub)
+    let patch = bloodshot.Mesh3D {}
+    // One clay shoe bolted over a cracked segment of the rim.
+    bx(mut patch, v(x, y + r * 0.9, z), v(0.36, r * 0.14, r * 0.6))
+    put(mut k, mut g, "hull/wheel_${tag}", c, S_PLATE, patch)
+}
+
+/// Ore cart: a tall-sided hopper on two unequal axles of solid wheels. The left wall is
+/// raised into a shield; the firebox glows under the bed; a stack stands at the rear left.
+priv fn synod_carrier(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let base = v(0.0, 1.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    // Frame: two beams, buffer beam ahead, axle trees.
+    strut(mut hull, v(0.7, 1.0, -2.1), v(0.7, 1.0, 2.2), 0.22, 0.26)
+    strut(mut hull, v(-0.7, 1.0, -2.1), v(-0.7, 1.0, 2.2), 0.22, 0.26)
+    bx(mut hull, v(0.0, 0.95, 2.3), v(2.3, 0.3, 0.26))
+    tube(mut hull, v(-1.3, 0.95, -1.05), v(1.3, 0.95, -1.05), 0.14, 0.14, 6)
+    tube(mut hull, v(-1.25, 0.62, 1.5), v(1.25, 0.62, 1.5), 0.11, 0.11, 6)
+    strut(mut hull, v(0.7, 0.9, 1.5), v(0.7, 0.62, 1.5), 0.2, 0.3)
+    strut(mut hull, v(-0.7, 0.9, 1.5), v(-0.7, 0.62, 1.5), 0.2, 0.3)
+    // Corner posts of the hopper and the stack at the rear left.
+    strut(mut hull, v(1.02, 1.1, 1.85), v(1.14, 3.0, 1.9), 0.16, 0.16)
+    strut(mut hull, v(-1.02, 1.1, 1.85), v(-1.1, 2.5, 1.9), 0.16, 0.16)
+    strut(mut hull, v(-1.02, 1.1, -1.85), v(-1.1, 2.5, -1.9), 0.16, 0.16)
+    tube(mut hull, v(1.02, 1.1, -1.9), v(1.12, 4.1, -2.05), 0.2, 0.27, 6)
+    // Firebox slung under the bed between the axles.
+    taper(mut hull, v(0.1, 0.36, 0.25), 0.5, 0.6, v(0.1, 1.0, 0.25), 0.62, 0.75)
+    put(mut k, mut g, "hull", base, S_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Bed and the four walls: the left wall is higher and stepped, the right is low, the
+    // tailgate hangs half open.
+    bx(mut plate, v(0.0, 1.16, 0.0), v(2.1, 0.1, 3.8))
+    plate.push_box_xform(v(0.1, 1.9, 3.7), at(1.08, 2.1, 0.0).rotated_about(v(0.0, 0.0, 1.0), -0.065), 1.0)
+    plate.push_box_xform(v(0.1, 0.5, 1.6), at(1.16, 3.25, 0.7).rotated_about(v(0.0, 0.0, 1.0), -0.065), 1.0)
+    plate.push_box_xform(v(0.1, 1.3, 3.7), at(-1.06, 1.82, 0.0).rotated_about(v(0.0, 0.0, 1.0), 0.065), 1.0)
+    rbx(mut plate, v(0.0, 1.95, 1.9), v(2.1, 1.5, 0.1), 0.0, -0.06)
+    rbx(mut plate, v(0.0, 1.6, -2.1), v(1.9, 1.15, 0.1), 0.0, 0.35)
+    // Rain cap on the stack and a wedge plough on the buffer.
+    rbx(mut plate, v(1.14, 4.34, -2.08), v(0.6, 0.06, 0.6), 0.3, -0.25)
+    taper(mut plate, v(0.0, 0.5, 2.7), 1.1, 0.04, v(0.0, 1.1, 2.45), 1.15, 0.06)
+    put(mut k, mut g, "hull", base, S_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    // Wall battens, the hopper's dark floor, firebox grate, soot band, tailgate chains.
+    for i in 0..3 {
+        let z = -1.3 + i.to_f32() * 1.3
+        dark.push_box_xform(v(0.06, 1.9, 0.14), at(1.15, 2.1, z).rotated_about(v(0.0, 0.0, 1.0), -0.065), 1.0)
+        dark.push_box_xform(v(0.06, 1.3, 0.14), at(-1.13, 1.82, z).rotated_about(v(0.0, 0.0, 1.0), 0.065), 1.0)
+    }
+    bx(mut dark, v(0.0, 1.23, 0.0), v(1.9, 0.04, 3.6))
+    bx(mut dark, v(0.1, 0.66, 1.02), v(0.9, 0.06, 0.06))
+    bx(mut dark, v(0.1, 0.84, 1.03), v(0.96, 0.06, 0.06))
+    bx(mut dark, v(0.1, 0.48, 1.0), v(0.84, 0.06, 0.06))
+    tube(mut dark, v(1.11, 3.8, -2.03), v(1.12, 4.04, -2.05), 0.28, 0.285, 6)
+    tube(mut dark, v(1.0, 2.6, -1.9), v(0.85, 1.95, -2.3), 0.02, 0.02, 3)
+    tube(mut dark, v(-1.05, 2.4, -1.9), v(-0.85, 1.95, -2.3), 0.02, 0.02, 3)
+    strut(mut dark, v(1.0, 4.1, -1.95), v(1.0, 4.32, -1.95), 0.035, 0.035)
+    strut(mut dark, v(1.28, 4.1, -2.15), v(1.3, 4.32, -2.2), 0.035, 0.035)
+    put(mut k, mut g, "hull", base, S_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    // Bolts on the shield wall, a tow hook, a grab rail and three rungs up the right side.
+    for i in 0..4 {
+        let z = -1.5 + i.to_f32() * 1.0
+        stud(mut metal, v(1.24, 2.85, z), 0.07)
+        stud(mut metal, v(1.14, 1.4, z), 0.07)
+    }
+    hoopx(mut metal, at(0.0, 0.95, 2.52).yaw(0.0), 0.14, 0.04, 6, 3)
+    for i in 0..3 {
+        strut(mut metal, v(-1.16, 1.4 + i.to_f32() * 0.38, 1.2), v(-1.16, 1.4 + i.to_f32() * 0.38, 1.6), 0.05, 0.05)
+    }
+    tube(mut metal, v(-1.12, 2.62, -1.7), v(-1.12, 2.62, 1.7), 0.04, 0.04, 4)
+    // Feed pipe from the firebox up to the stack.
+    hose(mut metal, [v(0.6, 0.8, -0.2), v(1.0, 0.9, -1.0), v(1.05, 1.5, -1.95)], 0.07, 5)
+    put(mut k, mut g, "hull", base, S_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    // Firebox: a door at the front and slits along both flanks; the stack.
+    bx(mut glow, v(0.1, 0.66, 0.98), v(0.8, 0.5, 0.06))
+    for i in 0..3 {
+        let z = -0.15 + i.to_f32() * 0.3
+        rbx(mut glow, v(0.68, 0.68, z), v(0.05, 0.42, 0.1), 0.0, 0.0)
+        rbx(mut glow, v(-0.48, 0.68, z), v(0.05, 0.42, 0.1), 0.0, 0.0)
+    }
+    tube(mut glow, v(1.12, 4.07, -2.05), v(1.122, 4.15, -2.056), 0.2, 0.2, 6)
+    put(mut k, mut g, "hull", base, S_GLOW, glow)
+    // Second layer: benches inside, springs over the axles, a mudguard on the left only,
+    // tools on the right wall, a tarp roll, a bunker by the driver, a lantern.
+    let ch2 = bloodshot.Mesh3D {}
+    bx(mut ch2, v(0.78, 1.5, -0.2), v(0.4, 0.1, 3.0))
+    bx(mut ch2, v(-0.78, 1.5, -0.2), v(0.4, 0.1, 3.0))
+    for i in 0..3 {
+        let z = -1.4 + i.to_f32() * 1.2
+        bx(mut ch2, v(0.8, 1.35, z), v(0.3, 0.26, 0.1))
+        bx(mut ch2, v(-0.8, 1.35, z), v(0.3, 0.26, 0.1))
+    }
+    // Coal bunker beside the driver, lantern post, brake lever stand.
+    rbx(mut ch2, v(0.5, 1.5, 2.25), v(0.7, 0.6, 0.5), 0.0, 0.0)
+    tube(mut ch2, v(-1.02, 2.5, 1.95), v(-1.06, 3.4, 2.05), 0.04, 0.03, 4)
+    put(mut k, mut g, "hull", base, S_HULL, ch2)
+    let cp2 = bloodshot.Mesh3D {}
+    // Mudguard over the left rear wheel, tarp roll on the front wall, lantern cap, a wall patch.
+    rbx(mut cp2, v(1.42, 2.02, -1.05), v(0.5, 0.06, 1.5), 0.0, 0.0)
+    rbx(mut cp2, v(1.42, 1.8, -1.86), v(0.5, 0.06, 0.5), 0.0, 0.9)
+    tube(mut cp2, v(-0.9, 2.8, 1.98), v(0.9, 2.8, 1.98), 0.16, 0.16, 6)
+    rbx(mut cp2, v(-1.08, 3.56, 2.07), v(0.3, 0.04, 0.3), 0.3, -0.2)
+    cp2.push_box_xform(v(0.05, 0.6, 0.7), at(-1.13, 1.7, -1.0).rotated_about(v(0.0, 0.0, 1.0), 0.065), 1.0)
+    put(mut k, mut g, "hull", base, S_PLATE, cp2)
+    let cd2 = bloodshot.Mesh3D {}
+    // Leaf springs, tarp straps, coal in the bunker, a shovel and a hammer hung on the right wall.
+    for i in 0..2 {
+        let x = if i == 0 { 0.98 } else { -0.98 }
+        strut(mut cd2, v(x, 1.0, -1.7), v(x, 1.12, -1.05), 0.12, 0.06)
+        strut(mut cd2, v(x, 1.12, -1.05), v(x, 1.0, -0.4), 0.12, 0.06)
+        strut(mut cd2, v(x, 0.7, 1.0), v(x, 0.8, 1.5), 0.1, 0.05)
+        strut(mut cd2, v(x, 0.8, 1.5), v(x, 0.7, 2.0), 0.1, 0.05)
+    }
+    tube(mut cd2, v(-0.5, 2.8, 1.98), v(-0.44, 2.8, 1.98), 0.175, 0.175, 6)
+    tube(mut cd2, v(0.44, 2.8, 1.98), v(0.5, 2.8, 1.98), 0.175, 0.175, 6)
+    lump(mut cd2, v(0.5, 1.82, 2.25), 0.3, v(1.0, 0.4, 0.7), 0.4, 0.0, 0u32)
+    strut(mut cd2, v(-1.2, 2.3, -0.3), v(-1.22, 1.5, -0.3), 0.035, 0.035)
+    strut(mut cd2, v(-1.2, 2.3, -0.7), v(-1.22, 1.7, -0.7), 0.035, 0.035)
+    put(mut k, mut g, "hull", base, S_DARK, cd2)
+    let cm2 = bloodshot.Mesh3D {}
+    // Shovel blade, hammer head, brake lever, rivet rows on the low wall and the front wall.
+    bx(mut cm2, v(-1.23, 1.36, -0.3), v(0.04, 0.3, 0.24))
+    bx(mut cm2, v(-1.23, 1.64, -0.7), v(0.08, 0.12, 0.26))
+    strut(mut cm2, v(-0.1, 1.24, 2.4), v(-0.02, 2.0, 2.52), 0.04, 0.04)
+    for i in 0..4 {
+        stud(mut cm2, v(-1.17, 2.36, -1.5 + i.to_f32() * 1.0), 0.06)
+        stud(mut cm2, v(-0.75 + i.to_f32() * 0.5, 2.5, 1.97), 0.06)
+    }
+    put(mut k, mut g, "hull", base, S_METAL, cm2)
+    let cg2 = bloodshot.Mesh3D {}
+    tube(mut cg2, v(-1.08, 3.28, 2.07), v(-1.08, 3.52, 2.07), 0.07, 0.1, 5)
+    put(mut k, mut g, "hull", base, S_GLOW, cg2)
+    mark(mut k, mut g, "hull/vent", v(1.12, 4.25, -2.05))
+    // Driver: an automaton on a step at the front right.
+    let ch = bloodshot.Mesh3D {}
+    let cp = bloodshot.Mesh3D {}
+    let cg = bloodshot.Mesh3D {}
+    bx(mut ch, v(-0.55, 1.2, 2.25), v(0.8, 0.08, 0.5))
+    synod_crew(mut ch, mut cp, mut cg, v(-0.55, 1.24, 2.25), 0.0)
+    put(mut k, mut g, "hull", base, S_HULL, ch)
+    put(mut k, mut g, "hull", base, S_PLATE, cp)
+    put(mut k, mut g, "hull", base, S_GLOW, cg)
+
+    synod_wheel(mut k, mut g, "fl", 1.3, 0.62, 1.5, 0.62)
+    synod_wheel(mut k, mut g, "fr", -1.3, 0.62, 1.5, 0.62)
+    synod_wheel(mut k, mut g, "bl", 1.4, 0.95, -1.05, 0.95)
+    synod_wheel(mut k, mut g, "br", -1.4, 0.95, -1.05, 0.95)
+}

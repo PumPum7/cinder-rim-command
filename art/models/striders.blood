@@ -1,0 +1,188 @@
+/// Breakwater light walkers. Same FL/BR diagonal gait and recoil stroke as the big
+/// machines. The League runs on narrow floats; Synod runners strike with cleft toes.
+namespace bloodshot.rimkit
+
+priv fn strider_leg(mut k: Kit, mut g: bloodshot.Geometry3D, tag: str, sx: f32, sz: f32, league: bool) {
+    let hip = v(0.94 * sx, 2.64, 1.05 * sz)
+    let knee = if league { v(1.95 * sx, 2.06, 1.82 * sz - 0.4) } else { v(1.47 * sx, 1.36, 1.55 * sz + 0.6) }
+    let foot = if league { v(1.78 * sx, 0.22, 1.58 * sz) } else { v(1.6 * sx, 0.22, 1.57 * sz - 0.1) }
+    let thigh = bloodshot.Mesh3D {}
+    let joint = bloodshot.Mesh3D {}
+    let shin = bloodshot.Mesh3D {}
+    let pad = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    let pistons = bloodshot.Mesh3D {}
+    let d = foot.sub(knee)
+    if league {
+        tube(mut thigh, hip, knee, 0.25, 0.17, 7)
+        ball(mut joint, hip, 0.32, v(1.0, 0.92, 1.0), 1u32)
+        tube(mut joint, hip.add(knee.sub(hip).mul(0.22)), hip.add(knee.sub(hip).mul(0.61)), 0.28, 0.24, 7)
+        tube(mut shin, knee, foot, 0.18, 0.12, 6)
+        ball(mut pad, knee, 0.31, v(1.0, 1.0, 1.0), 1u32)
+        tube(mut glow, knee.add(d.mul(0.19)), knee.add(d.mul(0.3)), 0.21, 0.19, 7)
+        let shoe = at(foot.x, 0.0, foot.z).scaled(1.0, 1.0, 2.2)
+        turn(mut pad, [p(0.0, 0.0), p(0.31, 0.0), p(0.41, 0.14), p(0.29, 0.31), p(0.0, 0.39)], 8, shoe)
+        turn(mut glow, [p(0.4, 0.11), p(0.43, 0.14), p(0.38, 0.21)], 8, shoe)
+        tube(mut pistons, knee.add(v(0.16 * sx, 0.0, 0.0)), foot.add(v(0.17 * sx, 0.0, -0.33)), 0.066, 0.04, 5)
+    } else {
+        strut(mut thigh, hip, knee, 0.33, 0.44)
+        strut(mut joint, hip.add(v(0.23 * sx, 0.0, 0.0)), knee.add(v(0.19 * sx, 0.0, 0.0)), 0.11, 0.28)
+        tube(mut joint, hip.add(v(-0.4, 0.0, 0.0)), hip.add(v(0.4, 0.0, 0.0)), 0.31, 0.31, 6)
+        tube(mut shin, knee.add(v(-0.36, 0.0, 0.0)), knee.add(v(0.36, 0.0, 0.0)), 0.29, 0.29, 6)
+        tube(mut glow, knee.add(v(0.35 * sx, 0.0, 0.0)), knee.add(v(0.4 * sx, 0.0, 0.0)), 0.16, 0.16, 6)
+        strut(mut shin, knee, foot, 0.29, 0.29)
+        for i in 0..2 {
+            let x = foot.x + i.to_f32() * 0.35 - 0.175
+            taper(mut pad, v(x, 0.0, foot.z + 0.34), 0.14, 0.45, v(x, 0.32, foot.z), 0.17, 0.24)
+        }
+        taper(mut shin, v(foot.x, 0.0, foot.z - 0.44), 0.13, 0.19, foot, 0.24, 0.32)
+        let anchor = knee.add(v(0.0, 0.0, -0.24))
+        tube(mut pistons, anchor, foot.add(v(0.0, 0.0, -0.4)), 0.08, 0.08, 6)
+        tube(mut pistons, anchor, anchor.add(d.mul(0.55)), 0.14, 0.12, 6)
+    }
+    let h = if league { L_HULL } else { S_HULL }
+    let pmat = if league { L_PLATE } else { S_PLATE }
+    let lamp = if league { L_GLOW } else { S_GLOW }
+    let shaft = if league { L_METAL } else { S_METAL }
+    put(mut k, mut g, "hull/leg_${tag}", hip, h, thigh)
+    put(mut k, mut g, "hull/leg_${tag}", hip, pmat, joint)
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, h, shin)
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, pmat, pad)
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, lamp, glow)
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, shaft, pistons)
+}
+
+priv fn strider_gait(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool) {
+    strider_leg(mut k, mut g, "fl", 1.0, 1.0, league)
+    strider_leg(mut k, mut g, "fr", -1.0, 1.0, league)
+    strider_leg(mut k, mut g, "bl", 1.0, -1.0, league)
+    strider_leg(mut k, mut g, "br", -1.0, -1.0, league)
+}
+
+/// Low split catamaran turret with an unobstructed central recoil channel. The
+/// upright paired-loop ranging array can be read from either the side or above.
+priv fn league_strider(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let base = v(0.0, 2.64, 0.0)
+    let keel = bloodshot.Mesh3D {}
+    let shell = bloodshot.Mesh3D {}
+    let seam = bloodshot.Mesh3D {}
+    turn(mut keel, [p(0.0, 1.5), p(0.45, 1.56), p(0.8, 2.03), p(0.98, 2.71), p(0.88, 2.99), p(0.0, 2.99)], 10, at(0.0, 0.0, 0.0))
+    for i in 0..2 {
+        let z = i.to_f32() * 2.1 - 1.05
+        tube(mut shell, v(-1.04, 2.64, z), v(1.04, 2.64, z), 0.26, 0.26, 8)
+    }
+    hoop(mut seam, v(0.0, 2.21, 0.0), 0.86, 0.095, 10, 4)
+    put(mut k, mut g, "hull", base, L_HULL, keel)
+    put(mut k, mut g, "hull", base, L_PLATE, shell)
+    put(mut k, mut g, "hull", base, L_GLOW, seam)
+    strider_gait(mut k, mut g, true)
+
+    let ring = v(0.0, 2.96, 0.0)
+    let pods = bloodshot.Mesh3D {}
+    let bows = bloodshot.Mesh3D {}
+    let horn = bloodshot.Mesh3D {}
+    let trim = bloodshot.Mesh3D {}
+    let frame = bloodshot.Mesh3D {}
+    tube(mut pods, v(0.0, 2.85, 0.0), v(0.0, 3.2, 0.0), 1.02, 1.15, 10)
+    tube(mut frame, v(-0.85, 3.78, 0.0), v(0.85, 3.78, 0.0), 0.13, 0.13, 7)
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        let x = s * 0.95
+        let pod = at(x, 3.64, 0.0).pitch(HALF_PI)
+        turn(mut pods, [p(0.0, -2.13), p(0.41, -1.78), p(0.64, -0.7), p(0.64, 0.52), p(0.45, 1.32), p(0.0, 1.79)], 9, pod)
+        turn(mut bows, [p(0.6, 0.48), p(0.68, 0.63), p(0.5, 1.38), p(0.28, 1.72), p(0.0, 1.81)], 9, pod)
+        turn(mut trim, [p(0.63, 0.29), p(0.68, 0.33), p(0.67, 0.53), p(0.63, 0.55)], 9, pod)
+        tube(mut horn, v(x, 3.64, -2.06), v(x, 3.64, -1.38), 0.3, 0.57, 8)
+        hoopx(mut trim, at(x, 3.64, -1.78).pitch(HALF_PI), 0.43, 0.066, 9, 4)
+        let sensor = at(x, 4.52, -0.88).pitch(1.25)
+        hoopx(mut bows, sensor, 0.54, 0.105, 10, 5)
+        hoopx(mut trim, sensor, 0.415, 0.062, 10, 4)
+        tube(mut frame, v(x, 4.06, -0.6), v(x, 4.56, -0.9), 0.11, 0.065, 6)
+        ball(mut horn, v(x, 4.52, -0.88), 0.15, v(1.0, 1.0, 1.4), 1u32)
+    }
+    put(mut k, mut g, "hull/turret", ring, L_HULL, pods)
+    put(mut k, mut g, "hull/turret", ring, L_PLATE, bows)
+    put(mut k, mut g, "hull/turret", ring, L_DARK, horn)
+    put(mut k, mut g, "hull/turret", ring, L_GLOW, trim)
+    put(mut k, mut g, "hull/turret", ring, L_METAL, frame)
+    let pivot = v(0.0, 3.78, 0.0)
+    let barrel = bloodshot.Mesh3D {}
+    let rings = bloodshot.Mesh3D {}
+    let flare = bloodshot.Mesh3D {}
+    let bore = at(0.0, 3.78, 0.0).pitch(HALF_PI)
+    turn(mut barrel, [p(0.0, -0.97), p(0.28, -0.76), p(0.28, 0.72), p(0.14, 1.34), p(0.11, 3.14), p(0.0, 3.14)], 8, bore)
+    turn(mut rings, [p(0.12, 2.61), p(0.25, 2.87), p(0.26, 3.13), p(0.12, 3.14)], 8, bore)
+    for i in 0..4 {
+        let z = 1.35 + i.to_f32() * 0.29
+        tube(mut flare, v(0.0, 3.78, z), v(0.0, 3.78, z + 0.11), 0.19, 0.19, 8)
+    }
+    put(mut k, mut g, "hull/turret/gun", pivot, L_HULL, barrel)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_PLATE, rings)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_GLOW, flare)
+    mark(mut k, mut g, "hull/turret/gun/muzzle", v(0.0, 3.78, 3.2))
+}
+
+/// A narrow sloping grate carried high on exposed linkages; a single blade stack
+/// rakes aft to balance the long, offset gun on the other side.
+priv fn synod_strider(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let base = v(0.0, 2.64, 0.0)
+    let bed = bloodshot.Mesh3D {}
+    let pins = bloodshot.Mesh3D {}
+    taper(mut bed, v(0.0, 2.12, 0.0), 0.42, 0.92, v(0.0, 2.94, 0.0), 0.76, 1.46)
+    for i in 0..2 {
+        let z = i.to_f32() * 2.1 - 1.05
+        tube(mut pins, v(-1.34, 2.64, z), v(1.34, 2.64, z), 0.19, 0.19, 6)
+    }
+    put(mut k, mut g, "hull", base, S_HULL, bed)
+    put(mut k, mut g, "hull", base, S_METAL, pins)
+    strider_gait(mut k, mut g, false)
+
+    let ring = v(0.0, 2.94, 0.0)
+    let core = bloodshot.Mesh3D {}
+    let heat = bloodshot.Mesh3D {}
+    let grate = bloodshot.Mesh3D {}
+    let stack = bloodshot.Mesh3D {}
+    let lines = bloodshot.Mesh3D {}
+    tube(mut grate, v(0.0, 2.81, 0.0), v(0.0, 3.13, 0.0), 0.84, 0.95, 8)
+    taper(mut core, v(0.0, 3.05, 0.0), 0.6, 0.91, v(0.19, 4.33, 0.38), 0.87, 1.29)
+    taper(mut stack, v(0.19, 4.27, 0.38), 0.94, 1.32, v(0.19, 4.6, 0.12), 0.76, 1.13)
+    tube(mut heat, v(0.2, 4.58, 0.15), v(0.2, 4.73, 0.15), 0.75, 0.8, 8)
+    tube(mut core, v(0.4, 4.72, -0.08), v(0.4, 4.96, -0.08), 0.78, 0.67, 8)
+    for i in 0..5 {
+        let x = -0.35 + i.to_f32() * 0.24
+        strut(mut heat, v(x, 3.38, 1.13), v(x, 4.18, 1.61), 0.12, 0.16)
+    }
+    taper(mut stack, v(0.85, 3.17, -0.53), 0.34, 0.46, v(1.14, 5.84, -1.72), 0.18, 0.57)
+    bx(mut grate, v(1.14, 5.82, -1.72), v(0.55, 0.24, 1.25))
+    bx(mut heat, v(1.14, 5.96, -1.72), v(0.29, 0.1, 0.99))
+    for i in 0..3 {
+        let f = i.to_f32()
+        bx(mut grate, v(1.03 + f * 0.03, 4.75 + f * 0.28, -1.25 - f * 0.12), v(0.61, 0.12, 1.19))
+    }
+    hose(mut lines, [v(0.32, 3.39, -0.71), v(0.38, 3.82, -1.71), v(0.95, 4.43, -1.6)], 0.12, 6)
+    tube(mut lines, v(-1.6, 3.9, 0.0), v(0.0, 3.9, 0.0), 0.22, 0.22, 6)
+    put(mut k, mut g, "hull/turret", ring, S_HULL, core)
+    put(mut k, mut g, "hull/turret", ring, S_GLOW, heat)
+    put(mut k, mut g, "hull/turret", ring, S_PLATE, stack)
+    put(mut k, mut g, "hull/turret", ring, S_DARK, grate)
+    put(mut k, mut g, "hull/turret", ring, S_METAL, lines)
+    mark(mut k, mut g, "hull/turret/vent", v(1.14, 6.04, -1.72))
+
+    let pivot = v(-1.35, 3.9, 0.0)
+    let barrel = bloodshot.Mesh3D {}
+    let rack = bloodshot.Mesh3D {}
+    let charge = bloodshot.Mesh3D {}
+    tube(mut barrel, v(-1.35, 3.9, -1.42), v(-1.35, 3.9, 3.31), 0.26, 0.14, 6)
+    bx(mut barrel, v(-1.35, 3.9, -0.28), v(0.69, 0.75, 1.55))
+    taper(mut rack, v(-1.35, 4.16, -0.33), 0.29, 0.48, v(-1.49, 4.65, -0.59), 0.38, 0.57)
+    bx(mut rack, v(-1.35, 3.67, 1.6), v(0.2, 0.22, 2.42))
+    for i in 0..5 {
+        let z = 0.79 + i.to_f32() * 0.47
+        bx(mut rack, v(-1.35, 3.9, z), v(0.48, 0.49, 0.14))
+        bx(mut charge, v(-1.35, 3.9, z + 0.13), v(0.42, 0.4, 0.1))
+    }
+    put(mut k, mut g, "hull/turret/gun", pivot, S_HULL, barrel)
+    put(mut k, mut g, "hull/turret/gun", pivot, S_PLATE, rack)
+    put(mut k, mut g, "hull/turret/gun", pivot, S_GLOW, charge)
+    mark(mut k, mut g, "hull/turret/gun/muzzle", v(-1.35, 3.9, 3.36))
+}

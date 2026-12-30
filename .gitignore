@@ -1,0 +1,22 @@
+.DS_Store
+node_modules/
+dist/
+.godot/
+build/
+target/
+/saves/
+
+# Local development notes and artifacts
+/AGENTS.md
+/docs/reports/
+/screenshots/
+/crates/campaign/examples/tmp_people.rs
+/docs/backlog.md
+/docs/balance.md
+/docs/bugs.md
+/docs/decisions.md
+/docs/design.md
+/docs/engine.md
+/docs/testing.md
+/docs/titles.md
+/docs/world.md

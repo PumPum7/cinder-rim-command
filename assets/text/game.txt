@@ -1,0 +1,8 @@
+# Game-wide strings. Format in README.md.
+# Working title.
+# This is the only place it is written; every other use must read this key.
+[game.title]
+Cinder Rim Command
+
+[game.tagline]
+Both sides are fighting for the same people. Nobody has asked them twice.

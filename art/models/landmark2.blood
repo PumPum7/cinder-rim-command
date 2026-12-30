@@ -1,0 +1,397 @@
+/// Additional world landmarks. Model axes and scale as in landmark.blood.
+namespace bloodshot.rimkit
+
+/// High-Water Wall: three steep lanes, a tide gauge on each buttress and a flag at the crest.
+priv fn landmark_drumlin_shoals(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    taper(mut hull, v(0.0, 0.0, -4.0), 13.0, 4.0, v(0.0, 12.0, -5.0), 12.5, 2.5)
+    bx(mut plate, v(0.0, 12.2, -5.0), v(26.0, 0.5, 6.0))
+    for i in 0..4 {
+        let x = -12.0 + 8.0 * i.to_f32()
+        strut(mut plate, v(x, 0.4, 10.0), v(x, 12.5, -2.0), 0.6, 1.0)
+        for j in 0..6 {
+            bx(mut dark, v(x, 1.0 + j.to_f32() * 1.9, 0.1 - j.to_f32() * 0.4), v(1.0, 0.6, 1.6))
+        }
+        if i < 3 {
+            strut(mut hull, v(x + 4.0, 0.2, 10.0), v(x + 4.0, 12.3, -2.0), 7.8, 0.5)
+            for j in 0..10 {
+                let f = j.to_f32()
+                bx(mut dark, v(x + 4.0, 1.1 + f * 1.21, 9.6 - f * 1.2), v(6.6, 0.25, 0.4))
+            }
+        }
+    }
+    tube(mut dark, v(-11.0, 12.3, -5.0), v(-11.0, 19.0, -5.0), 0.22, 0.12, 6)
+    taper(mut plate, v(-8.8, 16.0, -5.0), 2.2, 0.1, v(-8.0, 19.0, -5.0), 3.0, 0.1)
+    bx(mut glow, v(0.0, 12.6, -2.4), v(6.0, 0.22, 0.4))
+    put(mut k, mut g, "landmark", o, L_HULL, hull)
+    put(mut k, mut g, "landmark", o, L_PLATE, plate)
+    put(mut k, mut g, "landmark", o, L_DARK, dark)
+    put(mut k, mut g, "landmark", o, L_GLOW, glow)
+}
+
+/// Cohort Rows: paired memorial fins enclosing a narrow opening above a field of identical stones.
+priv fn landmark_tessel_reach(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        taper(mut hull, v(s * 4.5, 0.0, -7.0), 3.5, 2.5, v(s * 1.6, 18.0, -7.0), 1.2, 1.0)
+        strut(mut glow, v(s, 0.6, -4.6), v(s * 0.4, 17.9, -6.0), 0.3, 0.35)
+        for j in 0..4 {
+            let x = s * (2.5 + j.to_f32() * 2.8)
+            bx(mut dark, v(x, 0.18, 3.0), v(2.4, 0.36, 16.0))
+            for n in 0..5 {
+                let z = -3.0 + n.to_f32() * 3.2
+                taper(mut plate, v(x, 0.3, z), 0.9, 0.48, v(x, 2.0, z - 0.4), 0.7, 0.32)
+                bx(mut hull, v(x, 1.5, z + 0.12), v(1.0, 0.35, 0.12))
+            }
+        }
+    }
+    put(mut k, mut g, "landmark", o, L_HULL, hull)
+    put(mut k, mut g, "landmark", o, L_PLATE, plate)
+    put(mut k, mut g, "landmark", o, L_DARK, dark)
+    put(mut k, mut g, "landmark", o, L_GLOW, glow)
+}
+
+/// Spring Hall: ribbed mineral dome on an open colonnade, with a glazed surgical lantern.
+priv fn landmark_ostrel(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    tube(mut hull, v(0.0, 0.0, 0.0), v(0.0, 1.2, 0.0), 13.0, 12.0, 16)
+    tube(mut dark, v(0.0, 1.1, 0.0), v(0.0, 7.0, 0.0), 8.0, 8.0, 16)
+    ring_of(mut plate, v(0.0, 4.0, 0.0), 10.0, 16, 0.0, TAU, v(1.2, 6.0, 1.3))
+    turn(mut hull, [p(0.0, 6.8), p(11.5, 6.8), p(11.0, 8.0), p(9.8, 11.0), p(7.0, 14.0), p(3.0, 16.0), p(0.0, 16.0)], 16, at(0.0, 0.0, 0.0))
+    for i in 0..8 {
+        let a = TAU * i.to_f32() / 8.0
+        let d = v(std.f32.sin(a), 0.0, std.f32.cos(a))
+        hose(mut plate, [v(0.0, 7.8, 0.0).add(d.mul(11.1)), v(0.0, 11.0, 0.0).add(d.mul(9.8)), v(0.0, 14.0, 0.0).add(d.mul(7.0)), v(0.0, 16.0, 0.0).add(d.mul(3.0))], 0.23, 5)
+    }
+    tube(mut glow, v(0.0, 15.8, 0.0), v(0.0, 17.5, 0.0), 2.9, 2.9, 12)
+    tube(mut plate, v(0.0, 17.4, 0.0), v(0.0, 19.0, 0.0), 3.7, 0.5, 12)
+    put(mut k, mut g, "landmark", o, L_HULL, hull)
+    put(mut k, mut g, "landmark", o, L_PLATE, plate)
+    put(mut k, mut g, "landmark", o, L_DARK, dark)
+    put(mut k, mut g, "landmark", o, L_GLOW, glow)
+}
+
+/// Press House: sealed press chamber under an oversized hydraulic yoke; brick chute on the right.
+priv fn landmark_saltlick_moons(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    taper(mut hull, v(0.0, 0.0, 0.0), 10.0, 7.0, v(0.0, 9.0, 0.0), 8.0, 5.0)
+    for i in 0..2 {
+        let x = i.to_f32() * 12.0 - 6.0
+        tube(mut dark, v(x, 8.5, 0.0), v(x, 17.0, 0.0), 1.5, 1.5, 8)
+        tube(mut plate, v(x, 8.8, 0.0), v(x, 11.0, 0.0), 2.2, 2.2, 8)
+        hose(mut dark, [v(x, 15.0, 0.0), v(x * 1.7, 14.0, 0.0), v(x * 1.7, 4.0, 0.0), v(x, 3.0, 0.0)], 0.48, 6)
+    }
+    bx(mut plate, v(0.0, 16.0, 0.0), v(18.0, 3.0, 5.0))
+    tube(mut hull, v(0.0, 9.0, 0.0), v(0.0, 19.0, 0.0), 3.0, 2.5, 10)
+    tube(mut glow, v(0.0, 12.0, 0.0), v(0.0, 12.6, 0.0), 3.0, 3.0, 10)
+    bx(mut dark, v(4.0, 3.0, 6.4), v(5.5, 2.8, 1.6))
+    strut(mut plate, v(4.0, 2.0, 7.0), v(4.0, 0.3, 13.0), 5.0, 0.5)
+    for i in 0..5 {
+        bx(mut plate, v(-7.0 + i.to_f32() * 1.6, 4.3, 6.1), v(0.6, 3.0, 1.4))
+    }
+    put(mut k, mut g, "landmark", o, L_HULL, hull)
+    put(mut k, mut g, "landmark", o, L_PLATE, plate)
+    put(mut k, mut g, "landmark", o, L_DARK, dark)
+    put(mut k, mut g, "landmark", o, L_GLOW, glow)
+}
+
+/// Nine Throats: staggered heights let the rear mouths catch the wind.
+priv fn landmark_the_bellows(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..9 {
+        let x = ((i % 3).to_f32() - 1.0) * 8.0
+        let row = (i / 3).to_f32()
+        let z = 8.0 - row * 8.0
+        let y = 6.0 + row * 5.0
+        tube(mut hull, v(x, 0.0, z), v(x, y, z), 2.7, 1.7, 8)
+        turn(mut plate, [p(1.6, -0.5), p(3.9, 4.0), p(3.9, 4.6), p(3.35, 4.6), p(1.4, 0.0)], 8, at(x, y, z))
+        tube(mut dark, v(x, y, z), v(x, y + 1.6, z), 1.6, 2.15, 8)
+        tube(mut glow, v(x, y - 1.0, z), v(x, y - 0.5, z), 2.0, 1.9, 8)
+        if i % 3 < 2 {
+            tube(mut dark, v(x, 3.0, z), v(x + 8.0, 3.0, z), 0.16, 0.16, 5)
+        }
+    }
+    put(mut k, mut g, "landmark", o, S_HULL, hull)
+    put(mut k, mut g, "landmark", o, S_PLATE, plate)
+    put(mut k, mut g, "landmark", o, S_DARK, dark)
+    put(mut k, mut g, "landmark", o, S_GLOW, glow)
+}
+
+/// Hooded Rows: two banks of flared cooling hoods, open just enough to see the heat.
+priv fn landmark_long_anneal(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..6 {
+        let x = ((i % 3).to_f32() - 1.0) * 9.0
+        let z = 5.0 - (i / 3).to_f32() * 10.0
+        bx(mut dark, v(x, 1.0, z), v(8.7, 2.0, 9.0))
+        bx(mut glow, v(x, 2.5, z), v(6.6, 1.1, 6.6))
+        taper(mut hull, v(x, 3.0, z), 4.3, 4.4, v(x, 10.0, z - 2.4), 2.0, 1.3)
+        bx(mut plate, v(x, 10.0, z - 2.4), v(4.8, 1.0, 3.3))
+        for j in 0..2 {
+            let s = j.to_f32() * 2.0 - 1.0
+            strut(mut dark, v(x + s * 3.8, 1.8, z + 4.0), v(x + s * 1.8, 10.0, z - 1.1), 0.55, 0.65)
+        }
+    }
+    bx(mut dark, v(0.0, 10.0, -7.4), v(25.0, 0.55, 0.8))
+    chimney(mut hull, mut dark, v(-10.0, 10.0, -7.4), v(-10.0, 17.0, -7.4), 1.0, 0.7, 7)
+    put(mut k, mut g, "landmark", o, S_HULL, hull)
+    put(mut k, mut g, "landmark", o, S_PLATE, plate)
+    put(mut k, mut g, "landmark", o, S_DARK, dark)
+    put(mut k, mut g, "landmark", o, S_GLOW, glow)
+}
+
+/// Count Tower: overhanging watch room above two narrow shift turnstiles.
+priv fn landmark_korrowin(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        taper(mut hull, v(s * 5.5, 0.0, 0.0), 2.8, 4.0, v(s * 2.5, 16.0, 0.0), 1.5, 2.0)
+        bx(mut dark, v(s * 1.4, 2.1, 0.0), v(0.45, 4.2, 0.45))
+        for j in 0..4 {
+            bx(mut plate, v(s * 1.4, 0.8 + j.to_f32() * 0.8, 0.0), v(2.2, 0.18, 0.26))
+        }
+    }
+    bx(mut dark, v(0.0, 5.5, 0.0), v(7.0, 2.0, 4.0))
+    taper(mut plate, v(0.0, 15.0, 0.0), 4.5, 3.0, v(0.0, 19.0, 0.0), 8.0, 6.0)
+    bx(mut dark, v(0.0, 20.0, 0.0), v(14.5, 2.0, 10.0))
+    bx(mut hull, v(0.0, 21.6, 0.0), v(16.8, 1.4, 12.0))
+    for i in 0..7 {
+        bx(mut glow, v(i.to_f32() * 2.0 - 6.0, 20.0, 0.0), v(1.5, 0.65, 10.2))
+    }
+    tube(mut dark, v(5.5, 22.0, 0.0), v(5.5, 27.0, 0.0), 0.35, 0.15, 6)
+    put(mut k, mut g, "landmark", o, S_HULL, hull)
+    put(mut k, mut g, "landmark", o, S_PLATE, plate)
+    put(mut k, mut g, "landmark", o, S_DARK, dark)
+    put(mut k, mut g, "landmark", o, S_GLOW, glow)
+}
+
+/// Silent Stack: courses of stone like closed ledgers, a single flue up the spine.
+priv fn landmark_emberlow(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    bx(mut dark, v(0.0, 11.0, 0.0), v(10.0, 22.0, 8.0))
+    for i in 0..6 {
+        let y = i.to_f32() * 3.6
+        let x = (i % 2).to_f32() - 0.5
+        bx(mut hull, v(x, y + 1.6, 0.0), v(11.5, 3.2, 9.0))
+        bx(mut plate, v(x, y + 3.0, 0.0), v(12.7, 0.5, 10.0))
+        for j in 0..5 {
+            bx(mut dark, v(x - 4.0 + j.to_f32() * 2.0, y + 1.6, 0.0), v(0.44, 1.5, 9.2))
+        }
+    }
+    chimney(mut hull, mut dark, v(-6.0, 0.0, 0.0), v(-6.0, 29.0, 0.0), 2.5, 1.5, 8)
+    tube(mut glow, v(-6.0, 27.8, 0.0), v(-6.0, 28.3, 0.0), 1.65, 1.65, 8)
+    bx(mut dark, v(0.0, 2.4, 5.1), v(3.5, 4.8, 2.0))
+    bx(mut glow, v(0.0, 4.2, 6.2), v(2.5, 0.25, 0.3))
+    put(mut k, mut g, "landmark", o, S_HULL, hull)
+    put(mut k, mut g, "landmark", o, S_PLATE, plate)
+    put(mut k, mut g, "landmark", o, S_DARK, dark)
+    put(mut k, mut g, "landmark", o, S_GLOW, glow)
+}
+
+/// Quench Stair: inclined cradle rails under a high hoist, broad steps down to the sea.
+priv fn landmark_quenchwater(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..12 {
+        let y = (12.0 - i.to_f32()) * 0.85
+        bx(mut hull, v(0.0, y * 0.5, -11.0 + i.to_f32() * 2.0), v(13.0, y, 2.0))
+    }
+    for i in 0..2 {
+        let x = i.to_f32() * 11.0 - 5.5
+        strut(mut dark, v(x, 11.0, -12.0), v(x, 0.65, 12.0), 1.0, 1.3)
+        strut(mut plate, v(x * 1.7, 0.0, 3.0), v(x, 18.0, -5.0), 1.3, 1.4)
+        strut(mut plate, v(x * 1.7, 0.0, -12.0), v(x, 18.0, -5.0), 1.3, 1.4)
+        tube(mut dark, v(x * 0.5, 12.0, -5.0), v(x * 0.5, 18.0, -5.0), 0.15, 0.15, 5)
+    }
+    bx(mut hull, v(0.0, 18.0, -5.0), v(16.0, 2.5, 3.0))
+    tube(mut dark, v(-4.0, 18.0, -5.0), v(4.0, 18.0, -5.0), 2.0, 2.0, 10)
+    bx(mut plate, v(0.0, 12.0, -5.0), v(8.0, 0.9, 1.6))
+    bx(mut glow, v(0.0, 12.0, -4.1), v(6.0, 0.3, 0.3))
+    put(mut k, mut g, "landmark", o, S_HULL, hull)
+    put(mut k, mut g, "landmark", o, S_PLATE, plate)
+    put(mut k, mut g, "landmark", o, S_DARK, dark)
+    put(mut k, mut g, "landmark", o, S_GLOW, glow)
+}
+
+/// Long Table: a shallow folded roof over a hall with equal doors on opposite sides.
+priv fn landmark_parley_crossing(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    bx(mut hull, v(0.0, 3.5, 0.0), v(28.0, 7.0, 9.0))
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        strut(mut plate, v(0.0, 7.5, 0.0), v(s * 16.0, 10.0, 0.0), 12.0, 0.8)
+        bx(mut dark, v(0.0, 3.2, s * 4.7), v(4.0, 6.4, 1.0))
+        bx(mut glow, v(0.0, 5.6, s * 5.3), v(3.0, 0.3, 0.25))
+        for j in 0..5 {
+            let x = s * (4.0 + j.to_f32() * 2.4)
+            bx(mut dark, v(x, 6.0, 0.0), v(2.0, 1.4, 9.1))
+            bx(mut plate, v(x + s, 4.4, 0.0), v(0.45, 8.8, 9.8))
+        }
+    }
+    put(mut k, mut g, "landmark", o, N_HULL, hull)
+    put(mut k, mut g, "landmark", o, N_PLATE, plate)
+    put(mut k, mut g, "landmark", o, N_DARK, dark)
+    put(mut k, mut g, "landmark", o, N_GLOW, glow)
+}
+
+/// Twin Sluice: shared gate, independent shafts, different divisions of the turn.
+priv fn landmark_fen_carrow(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..3 {
+        let x = i.to_f32() * 10.0 - 10.0
+        taper(mut hull, v(x, 0.0, 0.0), 1.8, 4.0, v(x, 9.0, 0.0), 1.2, 1.5)
+    }
+    bx(mut dark, v(0.0, 9.0, 0.0), v(24.0, 1.0, 4.0))
+    for i in 0..2 {
+        let x = i.to_f32() * 10.0 - 5.0
+        for j in 0..5 {
+            bx(mut dark, v(x, 0.7 + j.to_f32() * 1.5, 0.0), v(8.0, 1.4, 2.0))
+        }
+        bx(mut hull, v(x, 10.0, 0.0), v(2.0, 7.0, 1.5))
+        tube(mut dark, v(x, 12.0, 0.0), v(x, 12.0, 3.6), 0.9, 0.9, 8)
+        hoopx(mut plate, at(x, 12.0, 3.0).pitch(HALF_PI), 4.1, 0.43, 16, 5)
+        let count = 6 + i * 2
+        for j in 0..count {
+            let a = TAU * j.to_f32() / count.to_f32()
+            strut(mut plate, v(x, 12.0, 3.0), v(x + std.f32.sin(a) * 4.1, 12.0 + std.f32.cos(a) * 4.1, 3.0), 0.28, 0.28)
+        }
+        bx(mut glow, v(x, 12.0, 3.7), v(0.8, 0.8, 0.25))
+    }
+    put(mut k, mut g, "landmark", o, N_HULL, hull)
+    put(mut k, mut g, "landmark", o, N_PLATE, plate)
+    put(mut k, mut g, "landmark", o, N_DARK, dark)
+    put(mut k, mut g, "landmark", o, N_GLOW, glow)
+}
+
+/// Marker Line: parallel lines three metres apart, round caps against forked vanes.
+priv fn landmark_orewater_shelf(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    for i in 0..8 {
+        let x = -14.0 + i.to_f32() * 4.0
+        pile(mut hull, mut dark, x, 1.5, v(x, 6.0, 1.5), 0.45)
+        pile(mut hull, mut dark, x, -1.5, v(x, 8.0, -1.5), 0.55)
+        tube(mut plate, v(x, 5.6, 1.5), v(x, 6.8, 1.5), 1.1, 0.65, 8)
+        tube(mut glow, v(x, 5.0, 1.5), v(x, 5.35, 1.5), 0.54, 0.54, 6)
+        for j in 0..2 {
+            let s = j.to_f32() * 2.0 - 1.0
+            strut(mut dark, v(x, 7.5, -1.5), v(x + s * 1.3, 10.0, -1.5), 0.6, 0.6)
+        }
+        bx(mut plate, v(x, 7.5, -1.5), v(1.7, 0.6, 1.2))
+    }
+    put(mut k, mut g, "landmark", o, N_HULL, hull)
+    put(mut k, mut g, "landmark", o, N_PLATE, plate)
+    put(mut k, mut g, "landmark", o, N_DARK, dark)
+    put(mut k, mut g, "landmark", o, N_GLOW, glow)
+}
+
+/// Mast: three open lattice legs, eleven mess windows and a horizontal beacon drum.
+priv fn landmark_wick(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    tube(mut hull, v(0.0, 0.0, 0.0), v(0.0, 4.0, 0.0), 7.0, 5.5, 11)
+    ring_of(mut glow, v(0.0, 2.5, 0.0), 5.9, 11, 0.0, TAU, v(1.1, 0.45, 0.65))
+    for i in 0..3 {
+        let a = TAU * i.to_f32() / 3.0
+        let d = v(std.f32.sin(a), 0.0, std.f32.cos(a))
+        strut(mut plate, d.mul(10.0), v(0.0, 24.0, 0.0).add(d.mul(1.0)), 1.0, 1.0)
+        for j in 0..4 {
+            let y = j.to_f32() * 5.0
+            strut(mut dark, v(0.0, y, 0.0).add(d.mul(10.0 - y * 0.375)), v(0.0, y + 5.0, 0.0), 0.42, 0.42)
+        }
+    }
+    tube(mut dark, v(0.0, 3.0, 0.0), v(0.0, 27.0, 0.0), 1.3, 0.8, 8)
+    tube(mut hull, v(0.0, 22.0, 0.0), v(0.0, 24.0, 0.0), 2.2, 4.4, 10)
+    tube(mut plate, v(0.0, 26.0, -4.0), v(0.0, 26.0, 3.0), 1.7, 3.0, 12)
+    tube(mut glow, v(0.0, 26.0, 3.0), v(0.0, 26.0, 3.6), 2.5, 2.1, 12)
+    put(mut k, mut g, "landmark", o, N_HULL, hull)
+    put(mut k, mut g, "landmark", o, N_PLATE, plate)
+    put(mut k, mut g, "landmark", o, N_DARK, dark)
+    put(mut k, mut g, "landmark", o, N_GLOW, glow)
+}
+
+/// Hiring Hall: open roof bays, lease tally board and a still-tended clock.
+priv fn landmark_quietus_bar(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    bx(mut hull, v(0.0, 3.5, -4.0), v(25.0, 7.0, 1.0))
+    bx(mut hull, v(0.0, 3.5, 4.0), v(25.0, 7.0, 1.0))
+    for i in 0..7 {
+        let x = -12.0 + i.to_f32() * 4.0
+        for j in 0..2 {
+            let z = j.to_f32() * 9.0 - 4.5
+            bx(mut dark, v(x, 3.5, z), v(0.55, 7.0, 0.55))
+            strut(mut plate, v(x, 7.0, z), v(x, 10.0, 0.0), 0.55, 0.55)
+            if i < 6 && (i + j) % 3 != 0 {
+                strut(mut hull, v(x + 2.0, 7.0, z), v(x + 2.0, 10.0, 0.0), 4.0, 0.35)
+            }
+        }
+    }
+    bx(mut dark, v(-6.0, 4.0, 4.7), v(10.0, 5.0, 0.5))
+    for i in 0..5 {
+        bx(mut plate, v(-6.6, 2.5 + i.to_f32() * 0.8, 5.0), v(6.5 + (i % 3).to_f32(), 0.16, 0.2))
+    }
+    bx(mut hull, v(6.0, 6.5, 4.5), v(6.0, 13.0, 4.0))
+    bx(mut dark, v(6.0, 3.0, 6.6), v(4.0, 6.0, 0.5))
+    tube(mut plate, v(6.0, 10.0, 6.4), v(6.0, 10.0, 7.0), 2.5, 2.5, 12)
+    strut(mut dark, v(6.0, 10.0, 7.1), v(4.5, 11.5, 7.1), 0.26, 0.26)
+    strut(mut dark, v(6.0, 10.0, 7.1), v(7.0, 10.6, 7.1), 0.26, 0.26)
+    bx(mut glow, v(6.0, 10.0, 7.3), v(0.55, 0.55, 0.3))
+    put(mut k, mut g, "landmark", o, N_HULL, hull)
+    put(mut k, mut g, "landmark", o, N_PLATE, plate)
+    put(mut k, mut g, "landmark", o, N_DARK, dark)
+    put(mut k, mut g, "landmark", o, N_GLOW, glow)
+}

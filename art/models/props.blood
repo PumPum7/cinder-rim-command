@@ -1,0 +1,298 @@
+/// Battlefield props, the objective marker and galaxy-map pieces.
+namespace bloodshot.rimkit
+
+/// Low boulder cluster inside a 1 m radius. Gives cover, does not block sight.
+priv fn prop_rock_low(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    m.push_mesh(bloodshot.Mesh3D.icosphere(0.72, 0u32), at(-0.12, 0.3, 0.05).yaw(0.4).pitch(0.3).scaled(1.1, 0.85, 0.9))
+    m.push_mesh(bloodshot.Mesh3D.icosphere(0.42, 0u32), at(0.55, 0.2, -0.3).yaw(1.3).pitch(-0.5).scaled(1.0, 0.8, 1.2))
+    put(mut k, mut g, "rock", o, N_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    n.push_mesh(bloodshot.Mesh3D.icosphere(0.36, 0u32), at(0.3, 0.14, 0.55).yaw(2.2).pitch(0.7).scaled(1.2, 0.7, 0.9))
+    put(mut k, mut g, "rock", o, N_PLATE, n)
+}
+
+/// Basalt columns: hexagonal prisms of uneven height inside a 1 m radius. Blocks sight.
+priv fn prop_rock_tall(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    tube(mut m, v(0.0, 0.0, 0.0), v(0.04, 4.2, 0.0), 0.44, 0.4, 6)
+    tube(mut m, v(0.56, 0.0, 0.3), v(0.6, 3.1, 0.32), 0.38, 0.35, 6)
+    tube(mut m, v(-0.5, 0.0, 0.38), v(-0.52, 2.3, 0.4), 0.4, 0.37, 6)
+    tube(mut m, v(-0.35, 0.0, -0.52), v(-0.36, 3.5, -0.55), 0.36, 0.33, 6)
+    put(mut k, mut g, "rock", o, N_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    tube(mut n, v(0.42, 0.0, -0.48), v(0.44, 1.5, -0.5), 0.36, 0.34, 6)
+    tube(mut n, v(0.05, 0.0, 0.7), v(0.05, 0.9, 0.72), 0.28, 0.26, 6)
+    put(mut k, mut g, "rock", o, N_PLATE, n)
+}
+
+/// Tube coral for ocean worlds: flaring trumpets. Blocks sight.
+priv fn prop_coral(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    tube(mut m, v(0.0, 0.0, 0.0), v(0.1, 3.6, -0.1), 0.3, 0.75, 7)
+    tube(mut m, v(0.4, 0.0, 0.35), v(0.85, 2.4, 0.7), 0.22, 0.5, 7)
+    tube(mut m, v(-0.45, 0.0, 0.2), v(-0.9, 1.7, 0.45), 0.2, 0.42, 7)
+    put(mut k, mut g, "coral", o, W_LAND, m)
+    let n = bloodshot.Mesh3D {}
+    tube(mut n, v(-0.1, 0.0, -0.5), v(-0.4, 2.9, -0.95), 0.22, 0.55, 7)
+    turn(mut n, [p(0.0, 0.0), p(0.95, 0.0), p(0.8, 0.22), p(0.0, 0.3)], 7, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "coral", o, N_PLATE, n)
+    let d = bloodshot.Mesh3D {}
+    // Dark throats so the trumpets read as hollow.
+    tube(mut d, v(0.1, 3.58, -0.1), v(0.1, 3.62, -0.1), 0.6, 0.6, 7)
+    tube(mut d, v(0.85, 2.38, 0.7), v(0.86, 2.42, 0.71), 0.38, 0.38, 7)
+    tube(mut d, v(-0.4, 2.88, -0.95), v(-0.4, 2.92, -0.95), 0.42, 0.42, 7)
+    put(mut k, mut g, "coral", o, N_DARK, d)
+}
+
+/// Slag spire for furnace worlds: stacked, twisted blocks with a hot seam. Blocks sight.
+priv fn prop_slag(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    taper(mut m, v(0.0, 0.0, 0.0), 0.85, 0.8, v(0.1, 1.3, -0.05), 0.6, 0.5)
+    m.push_box_xform(v(0.95, 1.2, 0.8), at(0.2, 1.8, 0.0).yaw(0.5).pitch(0.12), 1.0)
+    m.push_box_xform(v(0.6, 1.3, 0.55), at(0.05, 2.9, 0.1).yaw(1.1).pitch(-0.15), 1.0)
+    put(mut k, mut g, "slag", o, W_ASH, m)
+    let n = bloodshot.Mesh3D {}
+    taper(mut n, v(0.1, 3.4, 0.1), 0.24, 0.22, v(0.25, 4.3, 0.2), 0.06, 0.05)
+    rbx(mut n, v(-0.6, 0.35, 0.55), v(0.6, 0.7, 0.5), 0.7, 0.2)
+    put(mut k, mut g, "slag", o, N_HULL, n)
+    let c = bloodshot.Mesh3D {}
+    rbx(mut c, v(0.12, 1.24, 0.0), v(1.05, 0.07, 0.9), 0.25, 0.06)
+    put(mut k, mut g, "slag", o, W_LAVA, c)
+}
+
+/// League barricade: three linked pressure drums, 3 m along X, 1.1 m high. Low cover.
+priv fn prop_barrier_league(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    let drum = [p(0.0, 0.0), p(0.46, 0.0), p(0.5, 0.12), p(0.5, 0.85), p(0.36, 1.08), p(0.0, 1.1)]
+    turn(mut m, drum, 8, at(-1.0, 0.0, 0.0))
+    turn(mut m, drum, 8, at(0.0, 0.0, 0.0))
+    turn(mut m, drum, 8, at(1.0, 0.0, 0.0))
+    put(mut k, mut g, "barrier", o, L_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    tube(mut n, v(-1.0, 0.55, 0.0), v(1.0, 0.55, 0.0), 0.2, 0.2, 6)
+    put(mut k, mut g, "barrier", o, L_PLATE, n)
+    let c = bloodshot.Mesh3D {}
+    let band = [p(0.505, 0.7), p(0.53, 0.72), p(0.53, 0.8), p(0.505, 0.82)]
+    turn(mut c, band, 8, at(-1.0, 0.0, 0.0))
+    turn(mut c, band, 8, at(0.0, 0.0, 0.0))
+    turn(mut c, band, 8, at(1.0, 0.0, 0.0))
+    put(mut k, mut g, "barrier", o, L_GLOW, c)
+}
+
+/// Synod barricade: a raked forged slab with buttresses, 3 m along X, 1.1 m high. Low cover.
+priv fn prop_barrier_synod(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    taper(mut m, v(0.0, 0.0, 0.05), 1.5, 0.3, v(-0.08, 1.1, -0.12), 1.3, 0.07)
+    taper(mut m, v(-0.9, 0.0, -0.4), 0.09, 0.35, v(-0.9, 0.8, -0.2), 0.07, 0.06)
+    taper(mut m, v(0.75, 0.0, -0.45), 0.09, 0.4, v(0.75, 0.95, -0.2), 0.07, 0.06)
+    put(mut k, mut g, "barrier", o, S_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    // One clay patch plate, off centre.
+    rbx(mut n, v(0.55, 0.6, 0.2), v(0.9, 0.6, 0.07), 0.0, 0.24)
+    put(mut k, mut g, "barrier", o, S_PLATE, n)
+    let c = bloodshot.Mesh3D {}
+    rbx(mut c, v(-0.85, 0.62, 0.18), v(0.07, 0.5, 0.05), 0.0, 0.24)
+    rbx(mut c, v(-0.6, 0.62, 0.18), v(0.07, 0.5, 0.05), 0.0, 0.24)
+    rbx(mut c, v(-0.35, 0.62, 0.18), v(0.07, 0.5, 0.05), 0.0, 0.24)
+    put(mut k, mut g, "barrier", o, S_GLOW, c)
+}
+
+/// Supply crates: a loose stack inside a 1 m radius. Low cover.
+priv fn prop_crates(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    rbx(mut m, v(-0.3, 0.4, 0.1), v(0.95, 0.8, 0.8), 0.2, 0.0)
+    rbx(mut m, v(0.55, 0.3, -0.35), v(0.7, 0.6, 0.6), -0.5, 0.0)
+    put(mut k, mut g, "crates", o, N_PLATE, m)
+    let n = bloodshot.Mesh3D {}
+    rbx(mut n, v(-0.25, 1.05, 0.05), v(0.6, 0.5, 0.55), 0.7, 0.0)
+    rbx(mut n, v(0.4, 0.2, 0.55), v(0.5, 0.4, 0.4), 1.0, 0.0)
+    put(mut k, mut g, "crates", o, N_HULL, n)
+    let d = bloodshot.Mesh3D {}
+    // Strap bands.
+    rbx(mut d, v(-0.3, 0.4, 0.1), v(0.98, 0.12, 0.83), 0.2, 0.0)
+    rbx(mut d, v(0.55, 0.3, -0.35), v(0.73, 0.1, 0.63), -0.5, 0.0)
+    put(mut k, mut g, "crates", o, N_DARK, d)
+}
+
+/// Wreck: a broken hull rib with fallen plates, inside a 1 m radius. Low cover.
+priv fn prop_wreck(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    let rib = bloodshot.Mesh3D.arc_shell(bloodshot.ArcShellOptions {
+        r_inner: 0.75, r_outer: 0.95, height: 0.5, start_rad: 0.0, sweep_rad: 2.6, segments: 6
+    })
+    m.push_mesh(rib, at(-0.1, 0.1, 0.0).yaw(0.3).pitch(HALF_PI))
+    put(mut k, mut g, "wreck", o, N_DARK, m)
+    let n = bloodshot.Mesh3D {}
+    rbx(mut n, v(0.45, 0.3, 0.45), v(1.0, 0.08, 0.7), 0.6, 0.6)
+    rbx(mut n, v(-0.5, 0.12, -0.5), v(0.8, 0.08, 0.6), -0.3, 0.12)
+    put(mut k, mut g, "wreck", o, N_HULL, n)
+    let d = bloodshot.Mesh3D {}
+    tube(mut d, v(0.3, 0.0, -0.4), v(0.6, 1.0, -0.6), 0.07, 0.05, 5)
+    put(mut k, mut g, "wreck", o, N_PLATE, d)
+}
+
+/// Objective marker: a survey pylon with a hovering six-sided ring and a core gem.
+priv fn objective_marker(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    tube(mut m, v(0.0, 0.0, 0.0), v(0.0, 0.3, 0.0), 0.95, 0.7, 6)
+    tube(mut m, v(0.0, 0.3, 0.0), v(0.0, 3.3, 0.0), 0.12, 0.06, 6)
+    // Three splayed feet.
+    taper(mut m, v(1.0, 0.0, 0.0), 0.35, 0.16, v(0.6, 0.35, 0.0), 0.12, 0.1)
+    taper(mut m, v(-0.5, 0.0, 0.87), 0.16, 0.35, v(-0.3, 0.35, 0.52), 0.1, 0.12)
+    taper(mut m, v(-0.5, 0.0, -0.87), 0.16, 0.35, v(-0.3, 0.35, -0.52), 0.1, 0.12)
+    put(mut k, mut g, "base", o, N_HULL, m)
+    let b = bloodshot.Mesh3D {}
+    tube(mut b, v(0.0, 0.3, 0.0), v(0.0, 0.36, 0.0), 0.6, 0.55, 6)
+    put(mut k, mut g, "base", o, N_GLOW, b)
+    let c = v(0.0, 4.0, 0.0)
+    let r = bloodshot.Mesh3D {}
+    hoop(mut r, c, 1.15, 0.11, 6, 4)
+    r.push_mesh(bloodshot.Mesh3D.octahedron(0.42), at(0.0, 4.0, 0.0).scaled(0.7, 1.3, 0.7))
+    put(mut k, mut g, "ring", c, N_GLOW, r)
+}
+
+/// A world for the galaxy map: a faceted sphere of radius 1 with raised patches.
+priv fn map_world(mut k: Kit, mut g: bloodshot.Geometry3D, base: u8, patch: u8, big: f32) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D.icosphere(1.0, 1u32)
+    put(mut k, mut g, "world", o, base, m)
+    let n = bloodshot.Mesh3D {}
+    ball(mut n, v(0.45, 0.6, 0.5), 0.36 * big, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut n, v(-0.7, 0.1, 0.55), 0.3 * big, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut n, v(-0.2, -0.65, -0.62), 0.4 * big, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut n, v(0.75, -0.3, -0.45), 0.26 * big, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut n, v(-0.35, 0.8, -0.4), 0.22 * big, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "world", o, patch, n)
+}
+
+/// League fleet token: three pods abreast inside two mooring hoops, nose toward +Z.
+priv fn map_fleet_league(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let pod = [p(0.0, -0.8), p(0.14, -0.68), p(0.23, -0.25), p(0.19, 0.35), p(0.0, 0.8)]
+    let m = bloodshot.Mesh3D {}
+    turn(mut m, pod, 6, at(0.0, 0.1, 0.0).pitch(HALF_PI))
+    turn(mut m, pod, 6, at(0.4, -0.08, -0.12).pitch(HALF_PI).scaled(0.8, 0.8, 0.8))
+    turn(mut m, pod, 6, at(-0.4, -0.08, -0.12).pitch(HALF_PI).scaled(0.8, 0.8, 0.8))
+    put(mut k, mut g, "fleet", o, L_PLATE, m)
+    let n = bloodshot.Mesh3D {}
+    n.push_mesh(bloodshot.mesh_torus(0.66, 0.07, 10, 3), at(0.0, 0.0, -0.3).pitch(HALF_PI))
+    n.push_mesh(bloodshot.mesh_torus(0.52, 0.055, 10, 3), at(0.0, 0.0, 0.2).pitch(HALF_PI))
+    put(mut k, mut g, "fleet", o, L_HULL, n)
+    let c = bloodshot.Mesh3D {}
+    tube(mut c, v(0.0, 0.1, -0.82), v(0.0, 0.1, -0.7), 0.08, 0.13, 6)
+    tube(mut c, v(0.4, -0.08, -0.78), v(0.4, -0.08, -0.68), 0.06, 0.1, 6)
+    tube(mut c, v(-0.4, -0.08, -0.78), v(-0.4, -0.08, -0.68), 0.06, 0.1, 6)
+    put(mut k, mut g, "fleet", o, L_GLOW, c)
+}
+
+/// Synod fleet token: a foundry ship shaped like an anvil. Wide foot, narrow waist, a top
+/// deck that overhangs the bow; stacks aft and a furnace mouth in the stern. Nose +Z.
+priv fn map_fleet_synod(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    taper(mut m, v(0.0, -0.5, -0.1), 0.26, 0.5, v(0.0, -0.3, -0.1), 0.2, 0.42)
+    taper(mut m, v(0.0, -0.3, -0.1), 0.11, 0.3, v(0.0, 0.05, -0.05), 0.13, 0.36)
+    taper(mut m, v(0.03, 0.05, 0.12), 0.3, 0.88, v(0.03, 0.3, 0.02), 0.22, 0.7)
+    tube(mut m, v(0.12, 0.25, -0.45), v(0.14, 0.72, -0.56), 0.07, 0.095, 5)
+    tube(mut m, v(-0.08, 0.25, -0.25), v(-0.08, 0.55, -0.32), 0.055, 0.07, 5)
+    put(mut k, mut g, "fleet", o, S_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    rbx(mut n, v(-0.29, 0.16, 0.2), v(0.06, 0.2, 0.9), 0.0, 0.0)
+    put(mut k, mut g, "fleet", o, S_PLATE, n)
+    let c = bloodshot.Mesh3D {}
+    bx(mut c, v(0.0, -0.12, -0.4), v(0.16, 0.26, 0.06))
+    bx(mut c, v(0.14, -0.12, -0.05), v(0.03, 0.2, 0.08))
+    bx(mut c, v(0.14, -0.12, 0.12), v(0.03, 0.2, 0.08))
+    tube(mut c, v(0.14, 0.71, -0.56), v(0.141, 0.75, -0.563), 0.07, 0.07, 5)
+    put(mut k, mut g, "fleet", o, S_GLOW, c)
+}
+
+/// Star: an emissive octahedron of radius 1.
+priv fn map_star(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    put(mut k, mut g, "star", v(0.0, 0.0, 0.0), W_STAR, bloodshot.Mesh3D.octahedron(1.0))
+}
+
+/// Supply depot: a hub in a six-sided ring with two unequal docking arms.
+priv fn map_depot(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    hoop(mut m, o, 0.5, 0.07, 6, 3)
+    tube(mut m, v(-0.5, 0.0, 0.0), v(0.5, 0.0, 0.0), 0.035, 0.035, 4)
+    tube(mut m, v(0.0, 0.0, -0.5), v(0.0, 0.0, 0.5), 0.035, 0.035, 4)
+    put(mut k, mut g, "depot", o, N_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    tube(mut n, v(0.0, -0.22, 0.0), v(0.0, 0.3, 0.0), 0.16, 0.12, 6)
+    put(mut k, mut g, "depot", o, N_PLATE, n)
+    let c = bloodshot.Mesh3D {}
+    tube(mut c, v(0.0, 0.3, 0.0), v(0.0, 0.36, 0.0), 0.09, 0.06, 6)
+    ball(mut c, v(0.5, 0.0, 0.0), 0.06, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut c, v(-0.25, 0.0, 0.433), 0.06, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut c, v(-0.25, 0.0, -0.433), 0.06, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "depot", o, N_GLOW, c)
+}
+
+/// Fuel tank: an upright depot tank on a skirt, 4 m tall inside a 1 m radius. Blocks sight.
+priv fn prop_fuel_tank(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    turn(mut m, [p(0.0, 0.5), p(0.8, 0.5), p(0.92, 0.75), p(0.92, 3.2), p(0.7, 3.75), p(0.3, 3.95), p(0.0, 3.95)], 8, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "tank", o, N_PLATE, m)
+    let n = bloodshot.Mesh3D {}
+    tube(mut n, v(0.0, 0.0, 0.0), v(0.0, 0.55, 0.0), 0.98, 0.7, 8)
+    // Fill pipe up one side and a cap valve.
+    tube(mut n, v(0.0, 0.0, 0.97), v(0.0, 3.5, 0.97), 0.09, 0.09, 5)
+    tube(mut n, v(0.0, 3.5, 0.97), v(0.0, 3.9, 0.3), 0.09, 0.09, 5)
+    tube(mut n, v(0.0, 3.9, 0.0), v(0.0, 4.15, 0.0), 0.22, 0.16, 6)
+    put(mut k, mut g, "tank", o, N_HULL, n)
+    let d = bloodshot.Mesh3D {}
+    turn(mut d, [p(0.925, 2.2), p(0.95, 2.22), p(0.95, 2.48), p(0.925, 2.5)], 8, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "tank", o, N_DARK, d)
+    let c = bloodshot.Mesh3D {}
+    // Level gauge.
+    rbx(mut c, v(0.66, 1.5, 0.66), v(0.1, 1.0, 0.06), 0.785, 0.0)
+    put(mut k, mut g, "tank", o, N_GLOW, c)
+}
+
+/// Gantry: a loading tower with a deck and a jib, 7.5 m tall inside a 2.5 m radius.
+priv fn prop_gantry(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let o = v(0.0, 0.0, 0.0)
+    let m = bloodshot.Mesh3D {}
+    // Four raked legs.
+    tube(mut m, v(1.6, 0.0, 1.6), v(0.9, 5.0, 0.9), 0.16, 0.12, 4)
+    tube(mut m, v(-1.6, 0.0, 1.6), v(-0.9, 5.0, 0.9), 0.16, 0.12, 4)
+    tube(mut m, v(1.6, 0.0, -1.6), v(0.9, 5.0, -0.9), 0.16, 0.12, 4)
+    tube(mut m, v(-1.6, 0.0, -1.6), v(-0.9, 5.0, -0.9), 0.16, 0.12, 4)
+    // Cross braces on two faces.
+    tube(mut m, v(1.45, 1.0, 1.45), v(-1.1, 3.6, 1.1), 0.07, 0.07, 4)
+    tube(mut m, v(-1.45, 1.0, -1.45), v(1.1, 3.6, -1.1), 0.07, 0.07, 4)
+    tube(mut m, v(1.45, 1.0, -1.45), v(1.1, 3.6, 1.1), 0.07, 0.07, 4)
+    tube(mut m, v(-1.45, 1.0, 1.45), v(-1.1, 3.6, -1.1), 0.07, 0.07, 4)
+    // Mast and jib reaching forward.
+    tube(mut m, v(0.0, 5.3, 0.0), v(0.0, 7.5, 0.0), 0.14, 0.1, 5)
+    tube(mut m, v(0.0, 6.9, -0.9), v(0.0, 6.4, 2.6), 0.11, 0.08, 4)
+    tube(mut m, v(0.0, 7.5, 0.0), v(0.0, 6.5, 2.3), 0.04, 0.04, 3)
+    put(mut k, mut g, "gantry", o, N_HULL, m)
+    let n = bloodshot.Mesh3D {}
+    bx(mut n, v(0.0, 5.15, 0.0), v(2.5, 0.3, 2.5))
+    // Operator's cab, off centre.
+    bx(mut n, v(-0.6, 5.8, -0.5), v(0.9, 1.0, 1.0))
+    put(mut k, mut g, "gantry", o, N_PLATE, n)
+    let d = bloodshot.Mesh3D {}
+    tube(mut d, v(0.0, 6.42, 2.5), v(0.0, 4.6, 2.5), 0.03, 0.03, 3)
+    bx(mut d, v(0.0, 4.4, 2.5), v(0.3, 0.4, 0.3))
+    put(mut k, mut g, "gantry", o, N_DARK, d)
+    let c = bloodshot.Mesh3D {}
+    bx(mut c, v(-0.6, 5.9, 0.02), v(0.6, 0.3, 0.05))
+    ball(mut c, v(0.0, 7.6, 0.0), 0.14, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "gantry", o, N_GLOW, c)
+}

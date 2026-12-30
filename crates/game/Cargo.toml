@@ -1,0 +1,13 @@
+[package]
+name = "game"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+dev = ["bevy/dynamic_linking"]
+
+[dependencies]
+bevy = { version = "0.20.1", features = ["flac"] }
+campaign = { path = "../campaign" }
+sim = { path = "../sim" }

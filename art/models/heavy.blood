@@ -1,0 +1,303 @@
+/// Highwater armament. Facing +Z. One set of pivots for both foundries;
+/// the battery swaps the enclosed cupola for a high-angle cradle.
+namespace bloodshot.rimkit
+
+priv fn heavy_finish(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool, path: str, origin: bloodshot.V3,
+                     hull: bloodshot.Mesh3D, plate: bloodshot.Mesh3D, dark: bloodshot.Mesh3D,
+                     metal: bloodshot.Mesh3D, glow: bloodshot.Mesh3D) {
+    put(mut k, mut g, path, origin, if league { L_HULL } else { S_HULL }, hull)
+    put(mut k, mut g, path, origin, if league { L_PLATE } else { S_PLATE }, plate)
+    put(mut k, mut g, path, origin, if league { L_DARK } else { S_DARK }, dark)
+    put(mut k, mut g, path, origin, if league { L_METAL } else { S_METAL }, metal)
+    put(mut k, mut g, path, origin, if league { L_GLOW } else { S_GLOW }, glow)
+}
+
+/// The sea tank rides four independently sprung bell floats. The waterline
+/// light sits in a channel between the skid and the scalloped upper skirt.
+priv fn bell_float(mut k: Kit, mut g: bloodshot.Geometry3D, tag: str, x: f32, z: f32) {
+    let pivot = v(x * 0.72, 1.0, z)
+    let shell = bloodshot.Mesh3D {}
+    let cap = bloodshot.Mesh3D {}
+    let lamp = bloodshot.Mesh3D {}
+    let form = at(x, 0.0, z).scaled(1.0, 1.0, 1.94)
+    turn(mut shell, [p(0.0, 0.08), p(0.46, 0.08), p(0.72, 0.42), p(0.64, 0.59), p(0.75, 0.68), p(0.67, 1.19), p(0.52, 1.36), p(0.0, 1.42)], 12, form)
+    turn(mut cap, [p(0.69, 0.75), p(0.8, 0.82), p(0.75, 1.14), p(0.48, 1.46), p(0.0, 1.51)], 12, form)
+    turn(mut lamp, [p(0.68, 0.45), p(0.74, 0.48), p(0.72, 0.61), p(0.64, 0.63)], 12, form)
+    tube(mut shell, pivot, v(x, 0.94, z), 0.48, 0.45, 8)
+    for i in 0..3 {
+        let a = z + i.to_f32() * 0.32 - 0.32
+        bx(mut shell, v(x, 1.48, a), v(0.55, 0.12, 0.18))
+        bx(mut lamp, v(x, 1.543, a), v(0.4, 0.02, 0.065))
+    }
+    put(mut k, mut g, "hull/pad_${tag}", pivot, L_HULL, shell)
+    put(mut k, mut g, "hull/pad_${tag}", pivot, L_PLATE, cap)
+    put(mut k, mut g, "hull/pad_${tag}", pivot, L_GLOW, lamp)
+}
+
+/// A continuous tread around six iron drums. Teeth climb the end sprockets,
+/// then disappear beneath the skirt. The battery omits the armoured skirts.
+priv fn forge_track(mut hull: bloodshot.Mesh3D, mut plate: bloodshot.Mesh3D, mut dark: bloodshot.Mesh3D,
+                    mut metal: bloodshot.Mesh3D, mut glow: bloodshot.Mesh3D, s: f32, battery: bool) {
+    let x = 1.92 * s
+    bx(mut dark, v(x, 0.61, 0.0), v(1.06, 1.07, 4.65))
+    for i in 0..6 {
+        let z = i.to_f32() * 0.92 - 2.3
+        tube(mut dark, v(x - 0.54, 0.61, z), v(x + 0.54, 0.61, z), 0.55, 0.55, 10)
+        tube(mut hull, v(x, 0.61, z), v(x + s * 0.58, 0.61, z), 0.44, 0.41, 10)
+        tube(mut metal, v(x + s * 0.56, 0.61, z), v(x + s * 0.62, 0.61, z), 0.25, 0.19, 6)
+        if !battery {
+            taper(mut plate, v(x + s * 0.52, 0.68, z), 0.16, 0.36, v(x + s * 0.44, 1.52, z - 0.17), 0.22, 0.45)
+            stud(mut metal, v(x + s * 0.66, 1.28, z - 0.1), 0.085)
+        }
+    }
+    for i in 0..14 {
+        bx(mut hull, v(x, 0.067, i.to_f32() * 0.33 - 2.145), v(1.15, 0.134, 0.23))
+    }
+    for j in 0..2 {
+        let f = j.to_f32() * 2.0 - 1.0
+        for i in 0..6 {
+            let a = i.to_f32() * 0.524 + 0.262
+            rbx(mut hull, v(x, 0.61 - std.f32.cos(a) * 0.55, f * (2.3 + std.f32.sin(a) * 0.55)), v(1.15, 0.12, 0.19), 0.0, -a * f)
+        }
+    }
+    taper(mut hull, v(x, 1.13, 0.0), 0.68, 2.93, v(x, 1.57, -0.22), 0.52, 2.47)
+    bx(mut dark, v(x, 1.41, 2.51), v(0.9, 0.22, 0.48))
+    bx(mut glow, v(x, 1.41, 2.764), v(0.71, 0.12, 0.04))
+    for i in 0..6 {
+        bx(mut metal, v(x, 1.58, i.to_f32() * 0.18 - 2.14), v(0.86, 0.09, 0.098))
+    }
+}
+
+priv fn heavy_keel(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool, battery: bool) {
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let metal = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    if league {
+        let form = at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 1.71)
+        turn(mut hull, [p(0.0, 0.32), p(0.96, 0.32), p(1.66, 1.13), p(1.54, 1.55), p(1.22, 1.76), p(0.0, 1.76)], 14, form)
+        turn(mut plate, [p(1.58, 1.06), p(1.7, 1.14), p(1.66, 1.26), p(1.56, 1.32)], 14, form)
+        turn(mut glow, [p(1.55, 1.36), p(1.63, 1.39), p(1.58, 1.49)], 14, form)
+        bell_float(mut k, mut g, "fl", 1.95, 1.6)
+        bell_float(mut k, mut g, "fr", -1.95, 1.6)
+        bell_float(mut k, mut g, "bl", 1.95, -1.6)
+        bell_float(mut k, mut g, "br", -1.95, -1.6)
+    } else {
+        taper(mut dark, v(0.0, 0.36, 0.0), 1.42, 2.1, v(0.0, 1.05, 0.0), 1.71, 3.03)
+        taper(mut hull, v(0.0, 1.04, 0.0), 1.78, 3.1, v(0.0, 1.76, -0.26), 1.34, 2.26)
+        rbx(mut plate, v(0.0, 1.36, 2.66), v(1.15, 0.16, 1.28), 0.0, 0.58)
+        for i in 0..3 {
+            rbx(mut glow, v(0.0, 1.35 + i.to_f32() * 0.132, 2.86 - i.to_f32() * 0.2), v(0.84 - i.to_f32() * 0.18, 0.07, 0.095), 0.0, 0.58)
+        }
+    }
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        if !league { forge_track(mut hull, mut plate, mut dark, mut metal, mut glow, s, battery) }
+        // Tailpipes and armoured return lines.
+        let a = v(0.65 * s, 1.21, -2.04)
+        let b = v(0.65 * s, 1.21, -2.94)
+        tube(mut dark, a, b, 0.36, 0.29, 8)
+        tube(mut metal, a, b.add(v(0.0, 0.0, 0.16)), 0.39, 0.36, 8)
+        tube(mut glow, b, b.add(v(0.0, 0.0, -0.032)), 0.21, 0.21, 8)
+        hose(mut metal, [v(0.94 * s, 1.36, -1.27), v(1.08 * s, 1.86, -1.67), v(0.72 * s, 1.81, -2.48), b], 0.084, 6)
+        if battery {
+            // Folding hydraulic ground spades on the outboard waist.
+            let toe = v(3.13 * s, 0.21, 0.0)
+            tube(mut metal, v(1.53 * s, 1.56, 0.0), toe, 0.26, 0.18, 8)
+            tube(mut plate, v(1.68 * s, 1.44, 0.0), v(2.64 * s, 0.64, 0.0), 0.4, 0.32, 8)
+            taper(mut hull, v(3.21 * s, 0.0, 0.0), 0.39, 0.75, toe.add(v(0.0, 0.14, 0.0)), 0.26, 0.47)
+        }
+    }
+    tube(mut dark, v(0.0, 1.68, 0.0), v(0.0, 1.93, 0.0), 1.3, 1.29, 14)
+    hoop(mut metal, v(0.0, 1.83, 0.0), 1.29, 0.06, 14, 4)
+    heavy_finish(mut k, mut g, league, "hull", v(0.0, 1.0, 0.0), hull, plate, dark, metal, glow)
+    mark(mut k, mut g, "hull/vent", v(0.65, 1.21, -3.0))
+}
+
+priv fn heavy_turret(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool, battery: bool) {
+    let h = bloodshot.Mesh3D {}
+    let p1 = bloodshot.Mesh3D {}
+    let d = bloodshot.Mesh3D {}
+    let m = bloodshot.Mesh3D {}
+    let l = bloodshot.Mesh3D {}
+    if battery {
+        tube(mut h, v(0.0, 1.9, 0.0), v(0.0, 2.12, 0.0), 1.34, 1.51, 12)
+        tube(mut m, v(-1.22, 2.85, 0.0), v(1.22, 2.85, 0.0), 0.18, 0.18, 8)
+    } else if league {
+        let form = at(0.0, 0.0, -0.15).scaled(1.0, 1.0, 1.15)
+        turn(mut h, [p(0.0, 1.92), p(1.35, 1.92), p(1.77, 2.35), p(1.62, 2.69), p(1.21, 3.04), p(0.0, 3.16)], 14, form)
+        turn(mut d, [p(1.68, 2.39), p(1.79, 2.44), p(1.65, 2.72)], 14, form)
+        turn(mut l, [p(1.73, 2.46), p(1.77, 2.52), p(1.72, 2.59)], 14, form)
+        turn(mut p1, [p(1.59, 2.66), p(1.68, 2.74), p(1.24, 3.11), p(0.0, 3.21)], 14, form)
+    } else {
+        taper(mut h, v(0.0, 1.92, 0.0), 1.27, 1.32, v(0.0, 2.41, -0.15), 1.7, 1.77)
+        taper(mut h, v(0.0, 2.41, -0.15), 1.7, 1.77, v(0.0, 3.15, -0.42), 1.19, 1.24)
+        bx(mut p1, v(0.0, 3.17, -0.4), v(2.42, 0.16, 2.5))
+    }
+    if !battery {
+        // Off-centre conning hatch and ranging whip.
+        turn(mut h, [p(0.58, 2.99), p(0.58, 3.32), p(0.49, 3.5), p(0.0, 3.54)], 9, at(0.48, 0.0, -0.45))
+        hoop(mut m, v(0.48, 3.48, -0.45), 0.51, 0.055, 9, 4)
+        bx(mut l, v(0.48, 3.39, 0.066), v(0.46, 0.082, 0.136))
+        tube(mut m, v(-0.74, 2.76, -0.84), v(-0.74, 4.1, -1.13), 0.065, 0.027, 5)
+        stud(mut l, v(-0.74, 4.1, -1.13), 0.085)
+    }
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        if battery {
+            let x = s * 0.94
+            if league {
+                ball(mut h, v(x, 2.62, 0.0), 1.0, v(0.37, 0.99, 1.23), 1u32)
+                hoopx(mut l, bloodshot.Transform3D.align_y(v(s * 1.22, 2.85, 0.0), v(s, 0.0, 0.0)), 0.56, 0.064, 12, 4)
+            } else {
+                taper(mut h, v(x, 1.94, 0.0), 0.38, 1.16, v(x, 3.61, -0.33), 0.22, 0.56)
+                taper(mut p1, v(x, 3.61, -0.33), 0.22, 0.56, v(x, 4.2, -0.94), 0.08, 0.12)
+            }
+            tube(mut p1, v(x, 2.85, 0.0), v(1.39 * s, 2.85, 0.0), 0.57, 0.42, 8)
+            tube(mut l, v(1.36 * s, 2.85, 0.0), v(1.42 * s, 2.85, 0.0), 0.24, 0.24, 8)
+            // Ready rack of three capped rounds to either side.
+            bx(mut d, v(1.55 * s, 2.14, -0.72), v(0.82, 0.4, 1.95))
+            for j in 0..3 {
+                let a = at(1.65 * s, 2.3, j.to_f32() * 0.6 - 1.31)
+                turn(mut m, [p(0.24, 0.0), p(0.24, 0.59), p(0.15, 0.73), p(0.0, 0.81)], 7, a)
+                turn(mut p1, [p(0.24, 0.44), p(0.26, 0.56), p(0.18, 0.74), p(0.0, 0.83)], 7, a)
+            }
+        } else if !league {
+            taper(mut p1, v(1.14 * s, 2.24, 1.01), 0.63, 1.01, v(0.92 * s, 3.18, 0.6), 0.46, 0.41)
+            rbx(mut l, v(1.1 * s, 2.72, 1.55), v(0.73, 0.1, 0.15), 0.0, 0.8)
+        }
+        if !league {
+            let stack = at(1.22 * s, 0.0, -1.65)
+            bx(mut h, v(1.22 * s, 2.04, -1.25), v(0.78, 0.4, 1.51))
+            turn(mut d, [p(0.33, 2.2), p(0.28, 3.27), p(0.36, 3.74), p(0.24, 3.74), p(0.16, 3.48)], 6, stack)
+            turn(mut p1, [p(0.27, 3.13), p(0.44, 3.52), p(0.33, 3.56)], 6, stack)
+            turn(mut l, [p(0.0, 3.58), p(0.25, 3.58), p(0.24, 3.63), p(0.0, 3.63)], 6, stack)
+        }
+    }
+    heavy_finish(mut k, mut g, league, "hull/turret", v(0.0, 1.93, 0.0), h, p1, d, m, l)
+}
+
+priv fn heavy_barrel(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool, battery: bool) {
+    let pivot = if battery { v(0.0, 2.85, 0.0) } else { v(0.0, 2.51, 1.27) }
+    let dir = if battery { v(0.0, 0.707107, 0.707107) } else { v(0.0, 0.0, 1.0) }
+    let axis = bloodshot.Transform3D.align_y(pivot, dir)
+    let h = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let d = bloodshot.Mesh3D {}
+    let m = bloodshot.Mesh3D {}
+    let l = bloodshot.Mesh3D {}
+    let r = if battery { 0.49 } else { 0.27 }
+    let n = if league { 12u64 } else { 6u64 }
+    turn(mut h, [p(0.0, -0.88), p(0.53, -0.88), p(0.67, -0.51), p(0.66, 0.61), p(r + 0.12, 1.2), p(r, 1.42)], n, axis)
+    turn(mut m, [p(r, 1.1), p(r, 3.64), p(r * 0.76, 3.64), p(r * 0.76, 3.27)], n, axis)
+    for i in 0..3 {
+        let z = i.to_f32() * 0.34 + 1.65
+        turn(mut l, [p(r, z), p(r + 0.05, z + 0.02), p(r + 0.05, z + 0.14), p(r, z + 0.16)], n, axis)
+    }
+    turn(mut plate, [p(r, 2.62), p(r + 0.09, 2.68), p(r + 0.09, 2.92), p(r, 2.98)], n, axis)
+    if league {
+        turn(mut h, [p(r, 3.25), p(r + 0.24, 3.91), p(r + 0.19, 4.02), p(r, 4.02), p(r * 0.76, 3.62)], n, axis)
+        turn(mut plate, [p(r + 0.15, 3.7), p(r + 0.25, 3.88), p(r + 0.21, 3.97)], n, axis)
+    } else {
+        turn(mut h, [p(r, 3.21), p(r + 0.18, 3.3), p(r + 0.16, 3.85), p(r, 3.85), p(r * 0.76, 3.6)], n, axis)
+    }
+    turn(mut d, [p(r * 0.8, 3.27), p(r * 0.8, 3.62), p(0.0, 3.62)], n, axis)
+    turn(mut l, [p(r * 0.67, 3.64), p(0.0, 3.64)], n, axis)
+    for i in 0..2 {
+        let x = (i.to_f32() * 2.0 - 1.0) * (r + 0.13)
+        let a = pivot.add(v(x, 0.0, 0.0))
+        tube(mut plate, a, a.add(dir.mul(1.44)), 0.14, 0.13, 6)
+        tube(mut m, a.add(dir.mul(1.4)), a.add(dir.mul(2.79)), 0.068, 0.068, 6)
+        if !league { strut(mut plate, a.add(dir.mul(3.43)), a.add(dir.mul(4.21)), 0.19, 0.41) }
+    }
+    heavy_finish(mut k, mut g, league, "hull/turret/gun", pivot, h, plate, d, m, l)
+    mark(mut k, mut g, "hull/turret/gun/muzzle", pivot.add(dir.mul(4.05)))
+}
+
+priv fn heavy_armour(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool, battery: bool) {
+    heavy_keel(mut k, mut g, league, battery)
+    heavy_turret(mut k, mut g, league, battery)
+    heavy_barrel(mut k, mut g, league, battery)
+}
+
+priv fn league_bastion(mut k: Kit, mut g: bloodshot.Geometry3D) { heavy_armour(mut k, mut g, true, false) }
+priv fn synod_bastion(mut k: Kit, mut g: bloodshot.Geometry3D) { heavy_armour(mut k, mut g, false, false) }
+priv fn league_howitzer(mut k: Kit, mut g: bloodshot.Geometry3D) { heavy_armour(mut k, mut g, true, true) }
+priv fn synod_howitzer(mut k: Kit, mut g: bloodshot.Geometry3D) { heavy_armour(mut k, mut g, false, true) }
+
+/// Loft a wing panel sideways. In local space +Y runs out to starboard;
+/// both halves keep the same winding even for a negative sweep.
+priv fn wing_panel(mut mesh: bloodshot.Mesh3D, s: f32, root: bloodshot.V3, tip: bloodshot.V3, chord: f32, end: f32, thickness: f32) {
+    let panel = bloodshot.Mesh3D {}
+    taper(mut panel, v(-s * root.y, root.x, root.z), thickness, chord, v(-s * tip.y, tip.x, tip.z), thickness * 0.48, end)
+    mesh.push_mesh(panel, at(0.0, 0.0, 0.0).rotated_about(v(0.0, 0.0, 1.0), -s * HALF_PI))
+}
+
+/// The League's manta sweeps back around a diving bell canopy. The Synod's
+/// bellows use forward-swept vanes, with a pair of tall split furnace fins.
+priv fn highwater_gunship(mut k: Kit, mut g: bloodshot.Geometry3D, league: bool) {
+    let h = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let d = bloodshot.Mesh3D {}
+    let m = bloodshot.Mesh3D {}
+    let l = bloodshot.Mesh3D {}
+    let fwd = v(0.0, 0.0, 1.0)
+    let n = if league { 12u64 } else { 6u64 }
+    if league {
+        let form = at(0.0, 0.0, -4.55).pitch(HALF_PI).scaled(1.0, 1.0, 0.74)
+        turn(mut h, [p(0.0, 0.0), p(0.44, 0.54), p(1.32, 3.48), p(1.52, 5.67), p(1.27, 7.3), p(0.76, 8.53), p(0.0, 8.85)], 12, form)
+        turn(mut plate, [p(0.61, 1.12), p(1.06, 1.78), p(1.21, 2.86), p(1.16, 3.26)], 12, form)
+        ball(mut plate, v(0.0, 0.77, 1.7), 1.0, v(1.02, 0.78, 2.12), 2u32)
+        ball(mut d, v(0.0, 0.95, 1.96), 1.0, v(0.89, 0.77, 1.74), 2u32)
+        turn_along(mut l, [p(0.72, 0.0), p(0.8, 0.08), p(0.72, 0.18)], 12, v(0.0, 0.9, 2.82), fwd)
+        taper(mut plate, v(0.0, 0.41, -2.96), 0.16, 1.43, v(0.0, 1.96, -4.12), 0.055, 0.44)
+    } else {
+        taper(mut h, v(0.0, -0.84, 0.25), 0.84, 3.74, v(0.0, 0.39, 0.1), 1.45, 4.2)
+        taper(mut plate, v(0.0, 0.38, 0.1), 1.43, 4.21, v(0.0, 0.88, -0.43), 0.88, 3.4)
+        taper(mut d, v(0.0, 0.67, 1.92), 0.96, 1.71, v(0.0, 1.49, 1.18), 0.63, 0.86)
+        taper(mut h, v(0.0, 1.4, 1.19), 0.81, 1.21, v(0.0, 1.57, 0.96), 0.57, 0.74)
+        rbx(mut l, v(0.0, 1.14, 2.76), v(1.65, 0.11, 0.23), 0.0, 0.48)
+        for i in 0..5 {
+            let z = -0.53 - i.to_f32() * 0.56
+            rbx(mut h, v(0.0, 1.0, z), v(1.62, 0.26, 0.53), 0.0, 0.37)
+            bx(mut l, v(0.0, 1.0, z - 0.25), v(1.12, 0.078, 0.17))
+        }
+    }
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        let tip = if league { v(5.35, 0.87, -2.36) } else { v(5.23, -0.61, 1.77) }
+        let root = if league { v(0.61, 0.0, 0.38) } else { v(0.61, 0.0, -1.02) }
+        wing_panel(mut h, s, root, tip, 2.33, 0.61, 0.34)
+        wing_panel(mut plate, s, root.add(v(0.0, 0.12, 0.58)), tip.add(v(0.032, 0.11, 0.18)), 1.82, 0.54, 0.32)
+        // Raised running lights follow the leading edge and wrap over the tip.
+        wing_panel(mut l, s, root.add(v(0.0, 0.41, 1.66)), tip.add(v(0.08, 0.24, 0.45)), 0.14, 0.087, 0.12)
+        wing_panel(mut h, s, root.add(v(0.0, 0.39, 1.2)), tip.add(v(0.06, 0.235, 0.19)), 0.13, 0.073, 0.1)
+        if league {
+            wing_panel(mut plate, s, v(0.06, 0.32, -2.74), v(2.04, 0.93, -4.13), 0.88, 0.29, 0.14)
+            hoop(mut plate, v(s * 3.0, 0.48, -0.94), 1.29, 0.19, 16, 5)
+            hoop(mut l, v(s * 3.0, 0.52, -0.94), 1.1, 0.067, 16, 4)
+        } else {
+            taper(mut plate, v(s * 2.91, 0.38, -1.37), 0.23, 1.82, v(s * 3.82, 2.12, -3.32), 0.07, 0.63)
+            taper(mut h, v(s * 3.75, 1.96, -3.18), 0.12, 0.81, v(s * 3.99, 2.47, -3.89), 0.04, 0.23)
+            wing_panel(mut plate, s, v(0.66, 0.0, 2.76), v(2.62, -0.42, 3.61), 0.81, 0.21, 0.18)
+        }
+        // Split-flare turbines. Exhaust at +/-3,0,-3.6; hardpoints below the chin.
+        let jet = v(3.0 * s, 0.0, -3.6)
+        turn_along(mut h, [p(0.45, 0.45), p(0.89, 0.91), p(0.96, 3.52), p(0.76, 4.72), p(0.55, 4.87), p(0.52, 4.24)], n, jet, fwd)
+        turn_along(mut m, [p(0.44, 0.51), p(0.61, 0.0), p(0.74, 0.0), p(0.64, 0.64), p(0.94, 0.85), p(0.86, 1.18)], n, jet, fwd)
+        turn_along(mut plate, [p(0.86, 2.74), p(1.06, 3.16), p(0.87, 4.41), p(0.77, 4.62)], n, jet, fwd)
+        turn_along(mut l, [p(0.0, 0.13), p(0.61, 0.13)], n, jet, fwd)
+        turn_along(mut l, [p(0.9, 1.46), p(0.98, 1.52), p(0.96, 1.74), p(0.91, 1.76)], n, jet, fwd)
+        tube(mut d, jet.add(fwd.mul(4.21)), jet.add(fwd.mul(4.74)), 0.61, 0.54, n)
+        tube(mut m, jet.add(fwd.mul(4.73)), jet.add(fwd.mul(5.0)), 0.34, 0.05, n)
+        let mount = v(s, -0.65, 0.0)
+        tube(mut plate, mount, mount.add(fwd.mul(2.11)), 0.41, 0.34, 8)
+        tube(mut m, mount.add(fwd.mul(1.84)), mount.add(fwd.mul(3.0)), 0.21, 0.17, 7)
+        tube(mut l, mount.add(fwd.mul(2.66)), mount.add(fwd.mul(2.82)), 0.22, 0.22, 7)
+    }
+    heavy_finish(mut k, mut g, league, "hull", v(0.0, 0.0, 0.0), h, plate, d, m, l)
+}
+
+priv fn league_gunship(mut k: Kit, mut g: bloodshot.Geometry3D) { highwater_gunship(mut k, mut g, true) }
+priv fn synod_gunship(mut k: Kit, mut g: bloodshot.Geometry3D) { highwater_gunship(mut k, mut g, false) }

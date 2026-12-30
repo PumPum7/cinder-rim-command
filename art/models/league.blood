@@ -1,0 +1,530 @@
+/// Tidal League units: rounded, symmetrical, modular. Signature: the pressure collar.
+namespace bloodshot.rimkit
+
+/// One League leg: undersuit, boot, knee cap, thigh band and cuff. `knee` is the knee cap's
+/// material: a replaced cap is hull-coloured.
+priv fn league_leg(mut k: Kit, mut g: bloodshot.Geometry3D, name: str, x: f32, hip_y: f32, girth: f32, knee: u8) {
+    league_boot(mut k, mut g, name, x, hip_y, girth, knee, false)
+}
+
+priv fn league_boot(mut k: Kit, mut g: bloodshot.Geometry3D, name: str, x: f32, hip_y: f32, girth: f32, knee: u8, gaiter: bool) {
+    let pivot = v(x, hip_y, 0.0)
+    let dark = bloodshot.Mesh3D {}
+    tube(mut dark, v(x, 0.10, 0.0), v(x, hip_y + 0.02, 0.0), 0.075 * girth, 0.115 * girth, 6)
+    if gaiter {
+        tube(mut dark, v(x, 0.15, 0.01), v(x, 0.19, 0.01), 0.109, 0.111, 6)
+        tube(mut dark, v(x, 0.35, 0.01), v(x, 0.38, 0.01), 0.123, 0.126, 6)
+    }
+    // Sole.
+    turn(mut dark, [p(0.0, -0.001), p(0.145 * girth, 0.0), p(0.145 * girth, 0.03), p(0.0, 0.03)], 6,
+         at(x, 0.0, 0.05).scaled(1.0, 1.0, 1.5))
+    put(mut k, mut g, name, pivot, L_DARK, dark)
+    let plate = bloodshot.Mesh3D {}
+    tube(mut plate, v(x, 0.12, 0.01), v(x, 0.50, 0.01), 0.095 * girth, 0.125 * girth, 6)
+    // Rounded pad foot, longer in front.
+    turn(mut plate, [p(0.0, 0.02), p(0.13 * girth, 0.02), p(0.13 * girth, 0.07), p(0.07 * girth, 0.13), p(0.0, 0.13)], 6,
+         at(x, 0.0, 0.05).scaled(1.0, 1.0, 1.5))
+    put(mut k, mut g, name, pivot, L_PLATE, plate)
+    let cap = bloodshot.Mesh3D {}
+    ball(mut cap, v(x, 0.53, 0.085 * girth), 0.085 * girth, v(1.0, 1.15, 0.8), 0u32)
+    put(mut k, mut g, name, pivot, knee, cap)
+    let hull = bloodshot.Mesh3D {}
+    // Boot cuff and thigh band.
+    tube(mut hull, v(x, 0.47, 0.01), v(x, 0.53, 0.01), 0.135 * girth, 0.135 * girth, 6)
+    tube(mut hull, v(x, hip_y - 0.24, 0.0), v(x, hip_y - 0.17, 0.0), 0.118 * girth, 0.124 * girth, 6)
+    // Thigh pocket on the outside.
+    let out = if x > 0.0 { 1.0 } else { -1.0 }
+    bx(mut hull, v(x + out * 0.11 * girth, hip_y - 0.13, 0.0), v(0.05, 0.14, 0.11))
+    put(mut k, mut g, name, pivot, L_HULL, hull)
+    let metal = bloodshot.Mesh3D {}
+    if gaiter {
+        strut(mut metal, v(x + out * 0.105, 0.18, 0.01), v(x + out * 0.12, 0.37, 0.01), 0.025, 0.027)
+        bx(mut metal, v(x + out * 0.12, 0.365, 0.01), v(0.035, 0.05, 0.067))
+    }
+    // Ankle clasps.
+    stud(mut metal, v(x + 0.1 * girth, 0.17, 0.01), 0.035)
+    stud(mut metal, v(x - 0.1 * girth, 0.17, 0.01), 0.035)
+    put(mut k, mut g, name, pivot, L_METAL, metal)
+}
+
+/// A League arm in two segments with a shoulder ball, forearm cuff and glove.
+priv fn league_arm(mut dark: bloodshot.Mesh3D, mut plate: bloodshot.Mesh3D, mut hull: bloodshot.Mesh3D,
+                   sh: bloodshot.V3, el: bloodshot.V3, hand: bloodshot.V3, r: f32) {
+    tube(mut dark, sh, el, r, r * 0.9, 5)
+    tube(mut dark, el, hand, r * 0.9, r * 0.75, 5)
+    ball(mut dark, el, r * 1.05, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut plate, sh, r * 1.45, v(1.0, 0.9, 1.0), 0u32)
+    let d = hand.sub(el)
+    tube(mut plate, el.add(d.mul(0.3)), el.add(d.mul(0.8)), r * 1.15, r * 1.0, 5)
+    ball(mut hull, hand, r * 1.0, v(1.0, 1.0, 1.0), 0u32)
+}
+
+/// Officer's mark: a tide gauge, a tall staff of glowing beads rising from the back.
+priv fn league_gauge(mut k: Kit, mut g: bloodshot.Geometry3D, hips: bloodshot.V3, z: f32, base: f32) {
+    let metal = bloodshot.Mesh3D {}
+    tube(mut metal, v(0.0, base, z), v(0.0, base + 0.95, z), 0.03, 0.018, 4)
+    put(mut k, mut g, "body", hips, L_METAL, metal)
+    let plate = bloodshot.Mesh3D {}
+    turn(mut plate, [p(0.0, 0.0), p(0.11, 0.0), p(0.12, 0.025), p(0.0, 0.05)], 6, at(0.0, base + 0.93, z))
+    turn(mut plate, [p(0.0, 0.0), p(0.07, 0.0), p(0.075, 0.02), p(0.0, 0.04)], 6, at(0.0, base + 0.4, z))
+    put(mut k, mut g, "body", hips, L_PLATE, plate)
+    let glow = bloodshot.Mesh3D {}
+    ball(mut glow, v(0.0, base + 0.56, z), 0.065, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut glow, v(0.0, base + 0.76, z), 0.065, v(1.0, 1.0, 1.0), 0u32)
+    turn(mut glow, [p(0.1, 0.0), p(0.15, 0.0), p(0.15, 0.03), p(0.1, 0.03)], 6, at(0.0, base + 0.9, z))
+    put(mut k, mut g, "body", hips, L_GLOW, glow)
+}
+
+/// Line trooper: bell collar, dome, back tank, rounded carbine.
+priv fn league_line(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.95, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    // Barrel torso, slightly flattened front to back.
+    turn(mut hull, [p(0.0, 0.88), p(0.17, 0.88), p(0.21, 1.0), p(0.25, 1.3), p(0.27, 1.46), p(0.0, 1.46)], 8,
+         at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.8))
+    // A pressure-glass viewport with a deep sun hood.
+    tube(mut hull, v(0.0, 1.695, 0.112), v(0.0, 1.695, 0.227), 0.137, 0.111, 10)
+    // Back tank on a cradle.
+    turn(mut hull, [p(0.0, 1.0), p(0.11, 1.0), p(0.13, 1.08), p(0.13, 1.5), p(0.08, 1.6), p(0.0, 1.6)], 6, at(0.0, 0.0, -0.27))
+    bx(mut hull, v(0.0, 1.02, -0.2), v(0.2, 0.08, 0.14))
+    // Belt with two hip pouches.
+    turn(mut hull, [p(0.2, 0.9), p(0.245, 0.92), p(0.245, 0.99), p(0.2, 1.01)], 8, at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.8))
+    turn(mut hull, [p(0.0, 0.8), p(0.055, 0.82), p(0.065, 0.96), p(0.0, 0.99)], 5, at(0.25, 0.0, -0.02))
+    turn(mut hull, [p(0.0, 0.8), p(0.055, 0.82), p(0.065, 0.96), p(0.0, 0.99)], 5, at(-0.25, 0.0, -0.02))
+    put(mut k, mut g, "body", hips, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Pressure collar: a bell-shaped yoke over the shoulders, with the low dome sunk inside it.
+    turn(mut plate, [p(0.0, 1.34), p(0.40, 1.34), p(0.42, 1.40), p(0.30, 1.56), p(0.0, 1.56)], 8, at(0.0, 0.0, 0.0))
+    turn(mut plate, [p(0.21, 1.54), p(0.21, 1.66), p(0.15, 1.78), p(0.0, 1.83)], 8, at(0.0, 0.0, 0.0))
+    // Breastplate and groin guard.
+    ball(mut plate, v(0.0, 1.17, 0.14), 0.16, v(1.15, 1.1, 0.55), 1u32)
+    taper(mut plate, v(0.0, 0.8, 0.13), 0.05, 0.03, v(0.0, 0.93, 0.15), 0.1, 0.04)
+    // Tank bands.
+    turn(mut plate, [p(0.13, 1.12), p(0.15, 1.13), p(0.15, 1.18), p(0.13, 1.19)], 6, at(0.0, 0.0, -0.27))
+    turn(mut plate, [p(0.13, 1.4), p(0.15, 1.41), p(0.15, 1.46), p(0.13, 1.47)], 6, at(0.0, 0.0, -0.27))
+    // Clip lugs where the collar locks to the suit.
+    rbx(mut plate, v(0.24, 1.53, 0.24), v(0.1, 0.07, 0.07), 0.785, 0.0)
+    rbx(mut plate, v(-0.24, 1.53, 0.24), v(0.1, 0.07, 0.07), -0.785, 0.0)
+    rbx(mut plate, v(0.24, 1.53, -0.24), v(0.1, 0.07, 0.07), -0.785, 0.0)
+    rbx(mut plate, v(-0.24, 1.53, -0.24), v(0.1, 0.07, 0.07), 0.785, 0.0)
+    if officer {
+        // Second collar tier.
+        turn(mut plate, [p(0.2, 1.56), p(0.31, 1.57), p(0.33, 1.61), p(0.22, 1.66)], 8, at(0.0, 0.0, 0.0))
+    }
+    put(mut k, mut g, "body", hips, L_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    // Gasket under the collar and at the neck.
+    turn(mut dark, [p(0.26, 1.27), p(0.37, 1.335), p(0.26, 1.345)], 8, at(0.0, 0.0, 0.0))
+    turn(mut dark, [p(0.215, 1.545), p(0.245, 1.56), p(0.215, 1.585)], 8, at(0.0, 0.0, 0.0))
+    tube(mut dark, v(0.0, 1.695, 0.219), v(0.0, 1.695, 0.244), 0.097, 0.095, 10)
+    // Harness straps and the two air hoses from tank to collar.
+    strut(mut dark, v(0.115, 1.36, 0.205), v(0.115, 0.98, 0.185), 0.045, 0.02)
+    strut(mut dark, v(-0.115, 1.36, 0.205), v(-0.115, 0.98, 0.185), 0.045, 0.02)
+    hose(mut dark, [v(0.1, 1.52, -0.3), v(0.22, 1.5, -0.26), v(0.27, 1.36, -0.12)], 0.028, 4)
+    hose(mut dark, [v(-0.1, 1.52, -0.3), v(-0.22, 1.5, -0.26), v(-0.27, 1.36, -0.12)], 0.028, 4)
+    put(mut k, mut g, "body", hips, L_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    hoopx(mut metal, at(0.0, 1.695, 0.244).pitch(HALF_PI), 0.093, 0.015, 10, 4)
+    // Paired latches below the tide band, capped reserve flasks at the belt.
+    for i in 0..2 {
+        let s = if i == 0 { -1.0 } else { 1.0 }
+        tube(mut metal, v(s * 0.16, 1.682, 0.0), v(s * 0.225, 1.682, 0.0), 0.077, 0.055, 8)
+        tube(mut metal, v(s * 0.25, 0.942, -0.02), v(s * 0.25, 0.995, -0.02), 0.068, 0.06, 6)
+        strut(mut metal, v(s * 0.235, 1.53, 0.235), v(s * 0.339, 1.38, 0.339), 0.047, 0.04)
+    }
+    if officer {
+        // Raised brass comb on the command helm.
+        hose(mut metal, [v(0.0, 1.74, -0.13), v(0.0, 1.86, -0.07), v(0.0, 1.86, 0.09), v(0.0, 1.79, 0.15)], 0.036, 5)
+    }
+    // Buckle, strap clasps and the tank valve.
+    tube(mut metal, v(0.0, 0.955, 0.17), v(0.0, 0.955, 0.215), 0.05, 0.04, 6)
+    stud(mut metal, v(0.115, 1.0, 0.2), 0.035)
+    stud(mut metal, v(-0.115, 1.0, 0.2), 0.035)
+    tube(mut metal, v(0.0, 1.1, -0.4), v(0.0, 1.1, -0.45), 0.035, 0.035, 5)
+    strut(mut metal, v(-0.06, 1.1, -0.45), v(0.06, 1.1, -0.45), 0.02, 0.02)
+    put(mut k, mut g, "body", hips, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    tube(mut glow, v(0.0, 1.695, 0.235), v(0.0, 1.695, 0.253), 0.056, 0.05, 8)
+    // Tide band around the collar rim, the tank cap and level ring, and a chest gauge.
+    turn(mut glow, [p(0.40, 1.345), p(0.47, 1.38), p(0.45, 1.46), p(0.35, 1.51)], 8, at(0.0, 0.0, 0.0))
+    tube(mut glow, v(0.0, 1.6, -0.27), v(0.0, 1.64, -0.27), 0.06, 0.04, 6)
+    turn(mut glow, [p(0.13, 1.27), p(0.142, 1.275), p(0.142, 1.305), p(0.13, 1.31)], 6, at(0.0, 0.0, -0.27))
+    tube(mut glow, v(0.0, 1.2, 0.22), v(0.0, 1.2, 0.238), 0.04, 0.035, 6)
+    put(mut k, mut g, "body", hips, L_GLOW, glow)
+    if officer { league_gauge(mut k, mut g, hips, -0.27, 1.6) }
+
+    league_boot(mut k, mut g, "body/leg_l", 0.13, 0.95, 1.0, L_PLATE, true)
+    league_boot(mut k, mut g, "body/leg_r", -0.13, 0.95, 1.0, L_HULL, true)
+
+    let sh = v(0.0, 1.38, 0.0)
+    let arms = bloodshot.Mesh3D {}
+    let cuff = bloodshot.Mesh3D {}
+    let gun = bloodshot.Mesh3D {}
+    league_arm(mut arms, mut cuff, mut gun, v(0.30, 1.37, 0.0), v(0.34, 1.13, 0.14), v(0.08, 1.16, 0.44), 0.07)
+    league_arm(mut arms, mut cuff, mut gun, v(-0.30, 1.37, 0.0), v(-0.32, 1.1, 0.02), v(-0.07, 1.12, 0.2), 0.07)
+    put(mut k, mut g, "body/arms", sh, L_DARK, arms)
+    put(mut k, mut g, "body/arms", sh, L_PLATE, cuff)
+    // A pair of scalloped upper-arm guards.
+    for i in 0..2 {
+        let s = if i == 0 { -1.0 } else { 1.0 }
+        tube(mut gun, v(s * 0.32, 1.23, 0.036), v(s * 0.31, 1.35, 0.012), 0.106, 0.129, 8)
+    }
+    // Carbine: a tube with a round reservoir, a bulb stock and a bell muzzle; not a boxy rifle.
+    tube(mut gun, v(0.0, 1.2, 0.1), v(0.0, 1.2, 0.8), 0.05, 0.04, 6)
+    turn(mut gun, [p(0.0, -0.11), p(0.08, -0.08), p(0.11, 0.0), p(0.08, 0.08), p(0.0, 0.11)], 6, at(0.0, 1.2, 0.32))
+    turn_along(mut gun, [p(0.0, 0.0), p(0.06, 0.02), p(0.075, 0.1), p(0.05, 0.16)], 6, v(0.0, 1.2, -0.04), v(0.0, 0.0, 1.0))
+    turn_along(mut gun, [p(0.045, 0.0), p(0.075, 0.07), p(0.07, 0.1), p(0.0, 0.1)], 6, v(0.0, 1.2, 0.74), v(0.0, 0.0, 1.0))
+    strut(mut gun, v(0.0, 1.17, 0.2), v(0.0, 1.06, 0.17), 0.035, 0.05)
+    put(mut k, mut g, "body/arms", sh, L_HULL, gun)
+    let fit = bloodshot.Mesh3D {}
+    // Feed tube under the barrel and a ring sight.
+    tube(mut fit, v(0.0, 1.14, 0.38), v(0.0, 1.14, 0.72), 0.02, 0.02, 4)
+    hoopx(mut fit, at(0.0, 1.28, 0.56).pitch(HALF_PI), 0.03, 0.01, 6, 3)
+    strut(mut fit, v(0.0, 1.23, 0.56), v(0.0, 1.26, 0.56), 0.015, 0.015)
+    put(mut k, mut g, "body/arms", sh, L_METAL, fit)
+    let tip = bloodshot.Mesh3D {}
+    tube(mut tip, v(0.0, 1.2, 0.82), v(0.0, 1.2, 0.88), 0.06, 0.05, 6)
+    turn(mut tip, [p(0.105, -0.02), p(0.118, 0.0), p(0.105, 0.02)], 6, at(0.0, 1.2, 0.32))
+    put(mut k, mut g, "body/arms", sh, L_GLOW, tip)
+    mark(mut k, mut g, "body/arms/muzzle", v(0.0, 1.2, 0.92))
+}
+
+/// Skirmisher: lean, no tank, small collar, a dorsal fin and a short twin-bulb sprayer.
+priv fn league_skirmisher(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.98, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    turn(mut hull, [p(0.0, 0.9), p(0.14, 0.9), p(0.17, 1.05), p(0.21, 1.38), p(0.0, 1.44)], 6,
+         at(0.0, 0.0, 0.02).scaled(1.0, 1.0, 0.8))
+    // Slim belt, a rebreather disc on the back and two steering tails at the hips.
+    turn(mut hull, [p(0.15, 0.93), p(0.19, 0.945), p(0.19, 0.99), p(0.15, 1.005)], 6, at(0.0, 0.0, 0.02).scaled(1.0, 1.0, 0.8))
+    turn_along(mut hull, [p(0.0, 0.0), p(0.13, 0.0), p(0.11, 0.06), p(0.0, 0.08)], 6, v(0.0, 1.22, -0.14), v(0.0, 0.0, -1.0))
+    taper(mut hull, v(0.17, 0.62, -0.2), 0.012, 0.03, v(0.17, 0.98, -0.06), 0.02, 0.09)
+    taper(mut hull, v(-0.17, 0.62, -0.2), 0.012, 0.03, v(-0.17, 0.98, -0.06), 0.02, 0.09)
+    put(mut k, mut g, "body", hips, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    turn(mut plate, [p(0.0, 1.36), p(0.29, 1.36), p(0.31, 1.41), p(0.22, 1.53), p(0.0, 1.53)], 6, at(0.0, 0.0, 0.03))
+    turn(mut plate, [p(0.17, 1.51), p(0.17, 1.6), p(0.11, 1.7), p(0.0, 1.73)], 6, at(0.0, 0.0, 0.03))
+    // Dorsal fin: a tall thin blade down the back.
+    taper(mut plate, v(0.0, 1.05, -0.24), 0.025, 0.1, v(0.0, 1.85, -0.36), 0.012, 0.04)
+    // Chest disc.
+    turn_along(mut plate, [p(0.0, 0.0), p(0.09, 0.0), p(0.07, 0.035), p(0.0, 0.045)], 6, v(0.0, 1.2, 0.15), v(0.0, 0.0, 1.0))
+    if officer {
+        turn(mut plate, [p(0.16, 1.53), p(0.24, 1.54), p(0.255, 1.575), p(0.175, 1.62)], 6, at(0.0, 0.0, 0.03))
+    }
+    put(mut k, mut g, "body", hips, L_PLATE, plate)
+    let dark = bloodshot.Mesh3D {}
+    turn(mut dark, [p(0.2, 1.3), p(0.27, 1.355), p(0.2, 1.365)], 6, at(0.0, 0.0, 0.03))
+    turn(mut dark, [p(0.175, 1.515), p(0.2, 1.53), p(0.175, 1.55)], 6, at(0.0, 0.0, 0.03))
+    // A single sash from the left shoulder to the right hip.
+    strut(mut dark, v(0.16, 1.38, 0.14), v(-0.14, 0.98, 0.14), 0.05, 0.02)
+    strut(mut dark, v(0.16, 1.38, -0.12), v(-0.14, 0.98, -0.1), 0.05, 0.02)
+    put(mut k, mut g, "body", hips, L_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    // Fin leading edge, sash clasp.
+    strut(mut metal, v(0.0, 1.05, -0.35), v(0.0, 1.86, -0.405), 0.02, 0.02)
+    stud(mut metal, v(-0.1, 1.04, 0.16), 0.04)
+    put(mut k, mut g, "body", hips, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    turn(mut glow, [p(0.29, 1.365), p(0.35, 1.395), p(0.33, 1.455), p(0.25, 1.5)], 6, at(0.0, 0.0, 0.03))
+    taper(mut glow, v(0.0, 1.12, -0.36), 0.045, 0.035, v(0.0, 1.87, -0.415), 0.03, 0.03)
+    tube(mut glow, v(0.0, 1.2, 0.19), v(0.0, 1.2, 0.205), 0.04, 0.035, 6)
+    put(mut k, mut g, "body", hips, L_GLOW, glow)
+    if officer { league_gauge(mut k, mut g, hips, -0.39, 1.6) }
+
+    league_leg(mut k, mut g, "body/leg_l", 0.11, 0.98, 0.82, L_HULL)
+    league_leg(mut k, mut g, "body/leg_r", -0.11, 0.98, 0.82, L_PLATE)
+
+    let sh = v(0.0, 1.32, 0.0)
+    let arms = bloodshot.Mesh3D {}
+    let cuff = bloodshot.Mesh3D {}
+    let gun = bloodshot.Mesh3D {}
+    league_arm(mut arms, mut cuff, mut gun, v(0.24, 1.33, 0.0), v(0.28, 1.12, 0.1), v(0.1, 1.13, 0.36), 0.055)
+    league_arm(mut arms, mut cuff, mut gun, v(-0.24, 1.33, 0.0), v(-0.28, 1.12, 0.1), v(-0.1, 1.13, 0.36), 0.055)
+    put(mut k, mut g, "body/arms", sh, L_DARK, arms)
+    put(mut k, mut g, "body/arms", sh, L_PLATE, cuff)
+    tube(mut gun, v(0.0, 1.15, 0.22), v(0.0, 1.15, 0.6), 0.055, 0.045, 6)
+    ball(mut gun, v(0.1, 1.15, 0.36), 0.075, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut gun, v(-0.1, 1.15, 0.36), 0.075, v(1.0, 1.0, 1.0), 0u32)
+    // Bulb stock and a cross grip under the barrel.
+    ball(mut gun, v(0.0, 1.15, 0.2), 0.065, v(1.0, 1.0, 1.2), 0u32)
+    strut(mut gun, v(0.0, 1.11, 0.48), v(0.0, 1.03, 0.46), 0.03, 0.04)
+    put(mut k, mut g, "body/arms", sh, L_HULL, gun)
+    let fit = bloodshot.Mesh3D {}
+    tube(mut fit, v(-0.1, 1.15, 0.36), v(0.1, 1.15, 0.36), 0.03, 0.03, 4)
+    tube(mut fit, v(0.0, 1.15, 0.5), v(0.0, 1.15, 0.53), 0.062, 0.062, 6)
+    put(mut k, mut g, "body/arms", sh, L_METAL, fit)
+    let tip = bloodshot.Mesh3D {}
+    tube(mut tip, v(0.0, 1.15, 0.56), v(0.0, 1.15, 0.64), 0.07, 0.05, 6)
+    // Level bands on the bulbs.
+    turn(mut tip, [p(0.068, -0.015), p(0.08, 0.0), p(0.068, 0.015)], 5, at(0.1, 1.15, 0.36))
+    turn(mut tip, [p(0.068, -0.015), p(0.08, 0.0), p(0.068, 0.015)], 5, at(-0.1, 1.15, 0.36))
+    put(mut k, mut g, "body/arms", sh, L_GLOW, tip)
+    mark(mut k, mut g, "body/arms/muzzle", v(0.0, 1.15, 0.66))
+}
+
+/// Heavy: broad, twin tanks, wide collar, a shoulder tube with a glowing drum.
+priv fn league_heavy(mut k: Kit, mut g: bloodshot.Geometry3D, officer: bool) {
+    let hips = v(0.0, 0.95, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    turn(mut hull, [p(0.0, 0.86), p(0.24, 0.86), p(0.3, 1.0), p(0.34, 1.3), p(0.36, 1.46), p(0.0, 1.46)], 8,
+         at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.85))
+    turn(mut hull, [p(0.0, 0.95), p(0.13, 0.95), p(0.15, 1.05), p(0.15, 1.45), p(0.0, 1.52)], 6, at(0.2, 0.0, -0.36))
+    turn(mut hull, [p(0.0, 0.95), p(0.13, 0.95), p(0.15, 1.05), p(0.15, 1.45), p(0.0, 1.52)], 6, at(-0.2, 0.0, -0.36))
+    // Broad belt.
+    turn(mut hull, [p(0.28, 0.88), p(0.335, 0.9), p(0.335, 1.0), p(0.28, 1.02)], 8, at(0.0, 0.0, 0.0).scaled(1.0, 1.0, 0.85))
+    put(mut k, mut g, "body", hips, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    turn(mut plate, [p(0.0, 1.34), p(0.5, 1.34), p(0.53, 1.41), p(0.36, 1.58), p(0.0, 1.58)], 8, at(0.0, 0.0, 0.0))
+    turn(mut plate, [p(0.22, 1.56), p(0.22, 1.66), p(0.15, 1.77), p(0.0, 1.81)], 8, at(0.0, 0.0, 0.0))
+    // Breastplate in two lames, and the tank bands.
+    ball(mut plate, v(0.0, 1.2, 0.2), 0.2, v(1.25, 0.8, 0.55), 1u32)
+    ball(mut plate, v(0.0, 1.03, 0.2), 0.16, v(1.2, 0.7, 0.5), 0u32)
+    turn(mut plate, [p(0.15, 1.1), p(0.17, 1.11), p(0.17, 1.17), p(0.15, 1.18)], 6, at(0.2, 0.0, -0.36))
+    turn(mut plate, [p(0.15, 1.1), p(0.17, 1.11), p(0.17, 1.17), p(0.15, 1.18)], 6, at(-0.2, 0.0, -0.36))
+    turn(mut plate, [p(0.15, 1.34), p(0.17, 1.35), p(0.17, 1.41), p(0.15, 1.42)], 6, at(0.2, 0.0, -0.36))
+    // Clip lugs.
+    rbx(mut plate, v(0.29, 1.55, 0.29), v(0.12, 0.08, 0.08), 0.785, 0.0)
+    rbx(mut plate, v(-0.29, 1.55, 0.29), v(0.12, 0.08, 0.08), -0.785, 0.0)
+    rbx(mut plate, v(0.29, 1.55, -0.29), v(0.12, 0.08, 0.08), -0.785, 0.0)
+    rbx(mut plate, v(-0.29, 1.55, -0.29), v(0.12, 0.08, 0.08), 0.785, 0.0)
+    if officer {
+        turn(mut plate, [p(0.21, 1.58), p(0.35, 1.59), p(0.37, 1.63), p(0.23, 1.68)], 8, at(0.0, 0.0, 0.0))
+    }
+    put(mut k, mut g, "body", hips, L_PLATE, plate)
+    let swap = bloodshot.Mesh3D {}
+    // The right tank's upper band is a hull-coloured replacement.
+    turn(mut swap, [p(0.15, 1.34), p(0.17, 1.35), p(0.17, 1.41), p(0.15, 1.42)], 6, at(-0.2, 0.0, -0.36))
+    // Spare charges strung on the belt.
+    ball(mut swap, v(0.3, 0.86, 0.1), 0.07, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut swap, v(0.34, 0.86, -0.04), 0.07, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut swap, v(-0.3, 0.86, 0.1), 0.07, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut swap, v(-0.34, 0.86, -0.04), 0.07, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "body", hips, L_HULL, swap)
+    let dark = bloodshot.Mesh3D {}
+    turn(mut dark, [p(0.34, 1.26), p(0.47, 1.335), p(0.34, 1.345)], 8, at(0.0, 0.0, 0.0))
+    turn(mut dark, [p(0.225, 1.565), p(0.255, 1.58), p(0.225, 1.605)], 8, at(0.0, 0.0, 0.0))
+    // Hoses from both tanks up into the collar.
+    hose(mut dark, [v(0.2, 1.5, -0.36), v(0.3, 1.5, -0.26), v(0.34, 1.36, -0.14)], 0.035, 4)
+    hose(mut dark, [v(-0.2, 1.5, -0.36), v(-0.3, 1.5, -0.26), v(-0.34, 1.36, -0.14)], 0.035, 4)
+    put(mut k, mut g, "body", hips, L_DARK, dark)
+    let metal = bloodshot.Mesh3D {}
+    // Manifold bar between the tanks with a valve, and a wide buckle.
+    tube(mut metal, v(-0.2, 1.26, -0.5), v(0.2, 1.26, -0.5), 0.035, 0.035, 5)
+    tube(mut metal, v(0.0, 1.26, -0.5), v(0.0, 1.26, -0.57), 0.04, 0.04, 5)
+    strut(mut metal, v(0.0, 1.19, -0.57), v(0.0, 1.33, -0.57), 0.02, 0.02)
+    tube(mut metal, v(0.0, 0.95, 0.26), v(0.0, 0.95, 0.31), 0.07, 0.055, 6)
+    put(mut k, mut g, "body", hips, L_METAL, metal)
+    let glow = bloodshot.Mesh3D {}
+    turn(mut glow, [p(0.5, 1.345), p(0.59, 1.39), p(0.56, 1.47), p(0.44, 1.53)], 8, at(0.0, 0.0, 0.0))
+    // Tank level rings.
+    turn(mut glow, [p(0.15, 1.24), p(0.162, 1.245), p(0.162, 1.275), p(0.15, 1.28)], 6, at(0.2, 0.0, -0.36))
+    turn(mut glow, [p(0.15, 1.24), p(0.162, 1.245), p(0.162, 1.275), p(0.15, 1.28)], 6, at(-0.2, 0.0, -0.36))
+    put(mut k, mut g, "body", hips, L_GLOW, glow)
+    if officer { league_gauge(mut k, mut g, hips, -0.38, 1.5) }
+
+    league_leg(mut k, mut g, "body/leg_l", 0.17, 0.95, 1.35, L_PLATE)
+    league_leg(mut k, mut g, "body/leg_r", -0.17, 0.95, 1.35, L_PLATE)
+
+    let sh = v(0.0, 1.4, 0.0)
+    let arms = bloodshot.Mesh3D {}
+    let cuff = bloodshot.Mesh3D {}
+    let gun = bloodshot.Mesh3D {}
+    league_arm(mut arms, mut cuff, mut gun, v(0.4, 1.38, 0.0), v(0.44, 1.14, 0.12), v(0.3, 1.25, 0.42), 0.085)
+    league_arm(mut arms, mut cuff, mut gun, v(-0.4, 1.38, 0.0), v(-0.46, 1.3, 0.2), v(-0.33, 1.55, 0.36), 0.085)
+    put(mut k, mut g, "body/arms", sh, L_DARK, arms)
+    put(mut k, mut g, "body/arms", sh, L_PLATE, cuff)
+    // Long tube over the right shoulder, steadied by the left hand on a front grip.
+    tube(mut gun, v(-0.34, 1.72, -0.55), v(-0.34, 1.72, 1.25), 0.1, 0.085, 8)
+    tube(mut gun, v(-0.34, 1.72, 1.2), v(-0.34, 1.72, 1.42), 0.13, 0.15, 8)
+    tube(mut gun, v(-0.34, 1.62, 0.4), v(0.3, 1.25, 0.42), 0.035, 0.035, 4)
+    // Breech swell and a saddle that rests on the collar.
+    turn_along(mut gun, [p(0.1, 0.0), p(0.14, 0.06), p(0.14, 0.3), p(0.1, 0.36)], 8, v(-0.34, 1.72, -0.4), v(0.0, 0.0, 1.0))
+    ball(mut gun, v(-0.34, 1.6, 0.0), 0.11, v(1.1, 0.7, 1.6), 0u32)
+    put(mut k, mut g, "body/arms", sh, L_HULL, gun)
+    let fit = bloodshot.Mesh3D {}
+    // Cage ring round the drum, a ring sight and a band at mid-tube.
+    hoopx(mut fit, at(-0.34, 1.72, -0.6).pitch(HALF_PI), 0.19, 0.018, 8, 3)
+    hoopx(mut fit, at(-0.34, 1.72, -0.6), 0.19, 0.018, 8, 3)
+    hoopx(mut fit, at(-0.34, 1.9, 0.75).pitch(HALF_PI), 0.045, 0.012, 6, 3)
+    strut(mut fit, v(-0.34, 1.8, 0.75), v(-0.34, 1.86, 0.75), 0.02, 0.02)
+    tube(mut fit, v(-0.34, 1.72, 0.52), v(-0.34, 1.72, 0.58), 0.105, 0.105, 8)
+    put(mut k, mut g, "body/arms", sh, L_METAL, fit)
+    let drum = bloodshot.Mesh3D {}
+    ball(mut drum, v(-0.34, 1.72, -0.6), 0.16, v(1.0, 1.0, 1.0), 0u32)
+    tube(mut drum, v(-0.34, 1.72, 1.36), v(-0.34, 1.72, 1.44), 0.11, 0.11, 8)
+    tube(mut drum, v(-0.34, 1.72, 0.95), v(-0.34, 1.72, 1.0), 0.1, 0.1, 8)
+    put(mut k, mut g, "body/arms", sh, L_GLOW, drum)
+    mark(mut k, mut g, "body/arms/muzzle", v(-0.34, 1.72, 1.46))
+}
+
+/// One leg of the League walker: thigh rises out to a knee above the ring, shin drops to a pad.
+priv fn league_walker_leg(mut k: Kit, mut g: bloodshot.Geometry3D, tag: str, sx: f32, sz: f32) {
+    let hip = v(1.45 * sx, 3.0, 1.45 * sz)
+    let knee = v(2.05 * sx, 4.0, 2.05 * sz)
+    let foot = v(2.3 * sx, 0.0, 2.3 * sz)
+    let thigh = bloodshot.Mesh3D {}
+    tube(mut thigh, hip, knee, 0.34, 0.26, 6)
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_HULL, thigh)
+    let shin = bloodshot.Mesh3D {}
+    tube(mut shin, knee, v(foot.x, 0.3, foot.z), 0.3, 0.17, 6)
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, L_HULL, shin)
+    let cap = bloodshot.Mesh3D {}
+    ball(mut cap, knee, 0.42, v(1.0, 1.0, 1.0), 1u32)
+    turn(mut cap, [p(0.0, 0.0), p(0.7, 0.0), p(0.7, 0.14), p(0.34, 0.4), p(0.0, 0.44)], 8, at(foot.x, 0.0, foot.z))
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, L_PLATE, cap)
+    // Thigh: socket collar at the ring, and a ram slung under it.
+    let sock = bloodshot.Mesh3D {}
+    ball(mut sock, hip, 0.5, v(1.0, 0.8, 1.0), 1u32)
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_PLATE, sock)
+    let ram = bloodshot.Mesh3D {}
+    tube(mut ram, hip.add(v(0.0, -0.42, 0.0)), knee.add(v(0.0, -0.5, 0.0)), 0.09, 0.09, 5)
+    tube(mut ram, hip.add(v(0.0, -0.42, 0.0)), hip.add(knee.sub(hip).mul(0.55)).add(v(0.0, -0.45, 0.0)), 0.15, 0.15, 6)
+    put(mut k, mut g, "hull/leg_${tag}", hip, L_METAL, ram)
+    // Shin: fairing, ankle ring, sole and a light band on the pad.
+    let d = v(foot.x, 0.3, foot.z).sub(knee)
+    let fair = bloodshot.Mesh3D {}
+    tube(mut fair, knee.add(d.mul(0.3)), knee.add(d.mul(0.68)), 0.33, 0.27, 6)
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, L_PLATE, fair)
+    let band = bloodshot.Mesh3D {}
+    tube(mut band, knee.add(d.mul(0.44)), knee.add(d.mul(0.52)), 0.325, 0.31, 6)
+    turn(mut band, [p(0.7, 0.0), p(0.76, 0.0), p(0.76, 0.06), p(0.7, 0.06)], 8, at(foot.x, -0.001, foot.z))
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, L_DARK, band)
+    let ank = bloodshot.Mesh3D {}
+    turn(mut ank, [p(0.2, 0.38), p(0.27, 0.41), p(0.2, 0.47)], 6, at(foot.x, 0.0, foot.z))
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, L_METAL, ank)
+    let lamp = bloodshot.Mesh3D {}
+    turn(mut lamp, [p(0.7, 0.07), p(0.725, 0.09), p(0.7, 0.13)], 8, at(foot.x, 0.0, foot.z))
+    put(mut k, mut g, "hull/leg_${tag}/shin_${tag}", knee, L_GLOW, lamp)
+}
+
+/// Walker: a gimbal ring carrying a hanging pressure vessel, on four high-kneed legs.
+/// Seen from above it is a cyan ring with a pale core; from the side, a plumb bob in a hoop.
+priv fn league_walker(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let centre = v(0.0, 3.0, 0.0)
+    let hull = bloodshot.Mesh3D {}
+    hoop(mut hull, v(0.0, 3.0, 0.0), 2.05, 0.34, 12, 5)
+    // Two gimbal trunnions hold the vessel in the ring.
+    tube(mut hull, v(0.8, 3.0, 0.0), v(1.8, 3.0, 0.0), 0.2, 0.2, 6)
+    tube(mut hull, v(-0.8, 3.0, 0.0), v(-1.8, 3.0, 0.0), 0.2, 0.2, 6)
+    put(mut k, mut g, "hull", centre, L_HULL, hull)
+    let plate = bloodshot.Mesh3D {}
+    // Vessel: a teardrop hanging well below the ring.
+    turn(mut plate, [p(0.0, 0.95), p(0.28, 1.1), p(0.6, 1.7), p(0.9, 2.5), p(0.98, 3.0), p(0.85, 3.5), p(0.5, 3.85), p(0.0, 3.85)], 8,
+         at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "hull", centre, L_PLATE, plate)
+    let glow = bloodshot.Mesh3D {}
+    // Tide band on top of the ring, a porthole band on the vessel and a keel light.
+    turn(mut glow, [p(1.93, 3.33), p(2.17, 3.33), p(2.17, 3.37), p(1.93, 3.37)], 12, at(0.0, 0.0, 0.0))
+    turn(mut glow, [p(0.985, 2.88), p(1.02, 2.9), p(1.02, 3.08), p(0.985, 3.1)], 8, at(0.0, 0.0, 0.0))
+    ball(mut glow, v(0.0, 0.95, 0.0), 0.16, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "hull", centre, L_GLOW, glow)
+
+    // Second layer on the hull: clipped ring cuffs, ballast pods, portholes, hoses, cage and rail.
+    let cuffs = bloodshot.Mesh3D {}
+    tube(mut cuffs, v(2.05, 3.0, -0.5), v(2.05, 3.0, 0.5), 0.4, 0.4, 8)
+    tube(mut cuffs, v(-2.05, 3.0, -0.5), v(-2.05, 3.0, 0.5), 0.4, 0.4, 8)
+    tube(mut cuffs, v(-0.5, 3.0, 2.05), v(0.5, 3.0, 2.05), 0.4, 0.4, 8)
+    tube(mut cuffs, v(-0.5, 3.0, -2.05), v(0.5, 3.0, -2.05), 0.4, 0.4, 8)
+    // Shoulder band on the vessel.
+    turn(mut cuffs, [p(0.84, 3.5), p(0.9, 3.46), p(0.72, 3.74), p(0.66, 3.74)], 8, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "hull", centre, L_PLATE, cuffs)
+    let pods = bloodshot.Mesh3D {}
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI
+        let x = std.f32.sin(a) * 2.05
+        let z = std.f32.cos(a) * 2.05
+        turn(mut pods, [p(0.0, 1.95), p(0.2, 2.0), p(0.28, 2.2), p(0.28, 2.5), p(0.16, 2.66), p(0.0, 2.68)], 6, at(x, 0.0, z))
+    }
+    // The broad rib that carries each trunnion down the vessel.
+    taper(mut pods, v(0.86, 2.3, 0.0), 0.06, 0.12, v(0.98, 3.2, 0.0), 0.08, 0.2)
+    taper(mut pods, v(-0.86, 2.3, 0.0), 0.06, 0.12, v(-0.98, 3.2, 0.0), 0.08, 0.2)
+    put(mut k, mut g, "hull", centre, L_HULL, pods)
+    let ports = bloodshot.Mesh3D {}
+    let rims = bloodshot.Mesh3D {}
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI + 0.785
+        let dir = v(std.f32.sin(a), 0.12, std.f32.cos(a))
+        let o = v(std.f32.sin(a) * 0.86, 2.45, std.f32.cos(a) * 0.86)
+        turn_along(mut ports, [p(0.0, 0.0), p(0.2, 0.0), p(0.17, 0.035), p(0.0, 0.04)], 7, o, dir)
+        hoopx(mut rims, bloodshot.Transform3D.align_y(o.add(dir.mul(0.02)), dir), 0.22, 0.03, 7, 3)
+        // Hose from the vessel's shoulder over to the ring.
+        hose(mut ports, [v(std.f32.sin(a) * 0.7, 3.62, std.f32.cos(a) * 0.7), v(std.f32.sin(a) * 1.3, 3.75, std.f32.cos(a) * 1.3), v(std.f32.sin(a) * 1.9, 3.3, std.f32.cos(a) * 1.9)], 0.07, 5)
+    }
+    // Gasket under the ring.
+    turn(mut ports, [p(1.9, 2.66), p(2.2, 2.66), p(2.2, 2.7), p(1.9, 2.7)], 12, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "hull", centre, L_DARK, ports)
+    // Keel cage: two hoops and four bars round the vessel's taper.
+    hoop(mut rims, v(0.0, 1.5, 0.0), 0.56, 0.035, 8, 3)
+    hoop(mut rims, v(0.0, 2.05, 0.0), 0.8, 0.035, 8, 3)
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI
+        tube(mut rims, v(std.f32.sin(a) * 0.3, 1.0, std.f32.cos(a) * 0.3), v(std.f32.sin(a) * 0.82, 2.08, std.f32.cos(a) * 0.82), 0.03, 0.03, 4)
+        // Pod hangers.
+        tube(mut rims, v(std.f32.sin(a) * 2.05, 2.6, std.f32.cos(a) * 2.05), v(std.f32.sin(a) * 2.05, 2.75, std.f32.cos(a) * 2.05), 0.05, 0.05, 4)
+    }
+    // Rungs up the rear of the vessel.
+    for i in 0..5 {
+        let y = 2.3 + i.to_f32() * 0.27
+        strut(mut rims, v(-0.18, y, -1.0), v(0.18, y, -1.0), 0.04, 0.04)
+    }
+    put(mut k, mut g, "hull", centre, L_METAL, rims)
+    let lights = bloodshot.Mesh3D {}
+    turn(mut lights, [p(0.57, 1.66), p(0.61, 1.69), p(0.65, 1.8), p(0.62, 1.82)], 8, at(0.0, 0.0, 0.0))
+    for i in 0..4 {
+        let a = i.to_f32() * HALF_PI
+        turn(mut lights, [p(0.28, 2.3), p(0.295, 2.31), p(0.295, 2.37), p(0.28, 2.38)], 6, at(std.f32.sin(a) * 2.05, 0.0, std.f32.cos(a) * 2.05))
+    }
+    put(mut k, mut g, "hull", centre, L_GLOW, lights)
+
+    league_walker_leg(mut k, mut g, "fl", 1.0, 1.0)
+    league_walker_leg(mut k, mut g, "fr", -1.0, 1.0)
+    league_walker_leg(mut k, mut g, "bl", 1.0, -1.0)
+    league_walker_leg(mut k, mut g, "br", -1.0, -1.0)
+
+    let ring = v(0.0, 3.85, 0.0)
+    let turret = bloodshot.Mesh3D {}
+    turn(mut turret, [p(0.0, 3.83), p(0.66, 3.83), p(0.7, 3.95), p(0.55, 4.25), p(0.28, 4.4), p(0.0, 4.43)], 8, at(0.0, 0.0, 0.0))
+    put(mut k, mut g, "hull/turret", ring, L_HULL, turret)
+    let pivot = v(0.0, 4.15, 0.3)
+    let gun = bloodshot.Mesh3D {}
+    // Lance: a fat barrel that swells toward the muzzle, with a round breech.
+    ball(mut gun, v(0.0, 4.15, 0.3), 0.4, v(1.0, 1.0, 1.0), 1u32)
+    tube(mut gun, v(0.0, 4.15, 0.45), v(0.0, 4.15, 2.6), 0.18, 0.22, 8)
+    tube(mut gun, v(0.0, 4.15, 2.55), v(0.0, 4.15, 3.0), 0.28, 0.36, 8)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_HULL, gun)
+    let coil = bloodshot.Mesh3D {}
+    tube(mut coil, v(0.0, 4.15, 1.2), v(0.0, 4.15, 1.36), 0.28, 0.28, 8)
+    tube(mut coil, v(0.0, 4.15, 1.8), v(0.0, 4.15, 1.96), 0.29, 0.29, 8)
+    tube(mut coil, v(0.0, 4.15, 2.96), v(0.0, 4.15, 3.04), 0.27, 0.27, 8)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_GLOW, coil)
+    // Turret trim: rim, rear hatch, two signal masts; gun trim: cheeks, feed bulb and bell.
+    let trim = bloodshot.Mesh3D {}
+    turn(mut trim, [p(0.66, 3.83), p(0.76, 3.85), p(0.76, 3.93), p(0.68, 3.96)], 8, at(0.0, 0.0, 0.0))
+    ball(mut trim, v(0.0, 4.28, -0.34), 0.26, v(1.0, 0.6, 1.0), 1u32)
+    put(mut k, mut g, "hull/turret", ring, L_PLATE, trim)
+    let masts = bloodshot.Mesh3D {}
+    tube(mut masts, v(0.42, 4.2, -0.3), v(0.5, 5.3, -0.42), 0.03, 0.02, 4)
+    tube(mut masts, v(-0.42, 4.2, -0.3), v(-0.5, 5.3, -0.42), 0.03, 0.02, 4)
+    hoopx(mut masts, at(0.0, 4.47, -0.34), 0.12, 0.02, 6, 3)
+    put(mut k, mut g, "hull/turret", ring, L_METAL, masts)
+    let beads = bloodshot.Mesh3D {}
+    ball(mut beads, v(0.5, 5.34, -0.42), 0.07, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut beads, v(-0.5, 5.34, -0.42), 0.07, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut beads, v(0.47, 4.9, -0.375), 0.055, v(1.0, 1.0, 1.0), 0u32)
+    ball(mut beads, v(-0.47, 4.9, -0.375), 0.055, v(1.0, 1.0, 1.0), 0u32)
+    put(mut k, mut g, "hull/turret", ring, L_GLOW, beads)
+    let cheeks = bloodshot.Mesh3D {}
+    ball(mut cheeks, v(0.4, 4.15, 0.3), 0.3, v(0.35, 1.0, 1.0), 1u32)
+    ball(mut cheeks, v(-0.4, 4.15, 0.3), 0.3, v(0.35, 1.0, 1.0), 1u32)
+    tube(mut cheeks, v(0.0, 4.15, 0.62), v(0.0, 4.15, 0.82), 0.25, 0.23, 8)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_PLATE, cheeks)
+    let feed = bloodshot.Mesh3D {}
+    ball(mut feed, v(0.0, 3.86, 1.0), 0.2, v(1.0, 1.0, 1.4), 1u32)
+    tube(mut feed, v(0.0, 4.15, 2.3), v(0.0, 4.15, 2.5), 0.26, 0.3, 8)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_HULL, feed)
+    let pipe = bloodshot.Mesh3D {}
+    hose(mut pipe, [v(0.0, 3.82, 1.2), v(0.0, 3.86, 1.7), v(0.0, 3.98, 2.2)], 0.045, 5)
+    hoopx(mut pipe, at(0.0, 4.15, 1.58).pitch(HALF_PI), 0.27, 0.03, 8, 3)
+    put(mut k, mut g, "hull/turret/gun", pivot, L_METAL, pipe)
+    mark(mut k, mut g, "hull/turret/gun/muzzle", v(0.0, 4.15, 3.06))
+}

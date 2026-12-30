@@ -1,0 +1,238 @@
+/// Rimkit model viewer and exporter. `--set model=N` picks a model; `--set view=0` draws
+/// the bare model for `--export-glb`, 1 a three-angle sheet, 2 a squad at game distance.
+namespace bloodshot.rimkit
+
+priv const MODEL_COUNT: i64 = 100
+
+// Order must match models.txt.
+priv fn build_model(model: i64, mut k: Kit, mut g: bloodshot.Geometry3D) {
+    if model == 0 { league_line(mut k, mut g, false) }
+    else if model == 1 { league_skirmisher(mut k, mut g, false) }
+    else if model == 2 { league_heavy(mut k, mut g, false) }
+    else if model == 3 { league_walker(mut k, mut g) }
+    else if model == 4 { synod_line(mut k, mut g, false) }
+    else if model == 5 { synod_skirmisher(mut k, mut g, false) }
+    else if model == 6 { synod_heavy(mut k, mut g, false) }
+    else if model == 7 { synod_walker(mut k, mut g) }
+    else if model == 8 { objective_marker(mut k, mut g) }
+    else if model == 9 { prop_rock_low(mut k, mut g) }
+    else if model == 10 { prop_rock_tall(mut k, mut g) }
+    else if model == 11 { prop_coral(mut k, mut g) }
+    else if model == 12 { prop_slag(mut k, mut g) }
+    else if model == 13 { prop_barrier_league(mut k, mut g) }
+    else if model == 14 { prop_barrier_synod(mut k, mut g) }
+    else if model == 15 { prop_crates(mut k, mut g) }
+    else if model == 16 { prop_wreck(mut k, mut g) }
+    else if model == 17 { map_world(mut k, mut g, W_SEA, W_LAND, 1.0) }
+    else if model == 18 { map_world(mut k, mut g, W_ASH, W_LAVA, 0.8) }
+    else if model == 19 { map_world(mut k, mut g, N_PLATE, N_HULL, 1.1) }
+    else if model == 20 { map_fleet_league(mut k, mut g) }
+    else if model == 21 { map_fleet_synod(mut k, mut g) }
+    else if model == 22 { map_star(mut k, mut g) }
+    else if model == 23 { map_depot(mut k, mut g) }
+    else if model == 24 { prop_fuel_tank(mut k, mut g) }
+    else if model == 25 { prop_gantry(mut k, mut g) }
+    else if model == 26 { league_line(mut k, mut g, true) }
+    else if model == 27 { synod_line(mut k, mut g, true) }
+    else if model == 28 { league_support(mut k, mut g, false) }
+    else if model == 29 { synod_support(mut k, mut g, false) }
+    else if model == 30 { league_support(mut k, mut g, true) }
+    else if model == 31 { synod_support(mut k, mut g, true) }
+    else if model == 32 { league_skirmisher(mut k, mut g, true) }
+    else if model == 33 { league_heavy(mut k, mut g, true) }
+    else if model == 34 { synod_skirmisher(mut k, mut g, true) }
+    else if model == 35 { synod_heavy(mut k, mut g, true) }
+    else if model == 36 { league_breacher(mut k, mut g, false) }
+    else if model == 37 { synod_breacher(mut k, mut g, false) }
+    else if model == 38 { league_breacher(mut k, mut g, true) }
+    else if model == 39 { synod_breacher(mut k, mut g, true) }
+    else if model == 40 { league_siege(mut k, mut g) }
+    else if model == 41 { synod_siege(mut k, mut g) }
+    else if model == 42 { league_carrier(mut k, mut g) }
+    else if model == 43 { synod_carrier(mut k, mut g) }
+    else if model == 44 { prop_kelp(mut k, mut g) }
+    else if model == 45 { prop_sea_stack(mut k, mut g) }
+    else if model == 46 { prop_pontoon(mut k, mut g) }
+    else if model == 47 { prop_clinker(mut k, mut g) }
+    else if model == 48 { prop_pipe_run(mut k, mut g) }
+    else if model == 49 { prop_dead_stack(mut k, mut g) }
+    else if model == 50 { prop_boulders(mut k, mut g) }
+    else if model == 51 { prop_ridge(mut k, mut g) }
+    else if model == 52 { prop_arch(mut k, mut g) }
+    else if model == 53 { prop_wall(mut k, mut g) }
+    else if model == 54 { prop_pylon(mut k, mut g) }
+    else if model == 55 { prop_shed(mut k, mut g) }
+    else if model == 56 { landmark_saltern_nine(mut k, mut g) }
+    else if model == 57 { landmark_ombrel_sound(mut k, mut g) }
+    else if model == 58 { landmark_hearthseat(mut k, mut g) }
+    else if model == 59 { landmark_cauterhal(mut k, mut g) }
+    else if model == 60 { landmark_ledger(mut k, mut g) }
+    else if model == 61 { landmark_midden(mut k, mut g) }
+    else if model == 62 { landmark_farrow_light(mut k, mut g) }
+    else if model == 63 { landmark_low_vessary(mut k, mut g) }
+    else if model == 64 { landmark_graving_reef(mut k, mut g) }
+    else if model == 65 { landmark_kelpmarch(mut k, mut g) }
+    else if model == 66 { landmark_ullow_deep(mut k, mut g) }
+    else if model == 67 { landmark_slagmoor(mut k, mut g) }
+    else if model == 68 { landmark_brazenhythe(mut k, mut g) }
+    else if model == 69 { landmark_sootfall(mut k, mut g) }
+    else if model == 70 { landmark_drumlin_shoals(mut k, mut g) }
+    else if model == 71 { landmark_tessel_reach(mut k, mut g) }
+    else if model == 72 { landmark_ostrel(mut k, mut g) }
+    else if model == 73 { landmark_saltlick_moons(mut k, mut g) }
+    else if model == 74 { landmark_the_bellows(mut k, mut g) }
+    else if model == 75 { landmark_long_anneal(mut k, mut g) }
+    else if model == 76 { landmark_korrowin(mut k, mut g) }
+    else if model == 77 { landmark_emberlow(mut k, mut g) }
+    else if model == 78 { landmark_quenchwater(mut k, mut g) }
+    else if model == 79 { landmark_parley_crossing(mut k, mut g) }
+    else if model == 80 { landmark_fen_carrow(mut k, mut g) }
+    else if model == 81 { landmark_orewater_shelf(mut k, mut g) }
+    else if model == 82 { landmark_wick(mut k, mut g) }
+    else if model == 83 { landmark_quietus_bar(mut k, mut g) }
+    else if model == 84 { league_dropship(mut k, mut g) }
+    else if model == 85 { synod_dropship(mut k, mut g) }
+    else if model == 86 { league_strider(mut k, mut g) }
+    else if model == 87 { synod_strider(mut k, mut g) }
+    else if model == 88 { league_pathfinder(mut k, mut g, false) }
+    else if model == 89 { synod_pathfinder(mut k, mut g, false) }
+    else if model == 90 { league_pathfinder(mut k, mut g, true) }
+    else if model == 91 { synod_pathfinder(mut k, mut g, true) }
+    else if model == 92 { league_bastion(mut k, mut g) }
+    else if model == 93 { synod_bastion(mut k, mut g) }
+    else if model == 94 { league_howitzer(mut k, mut g) }
+    else if model == 95 { synod_howitzer(mut k, mut g) }
+    else if model == 96 { league_gunship(mut k, mut g) }
+    else if model == 97 { synod_gunship(mut k, mut g) }
+    else if model == 98 { league_outpost(mut k, mut g) }
+    else if model == 99 { synod_outpost(mut k, mut g) }
+}
+
+@derive(Copy)
+priv struct Settings {
+    model: i64
+    view: i64
+}
+
+pub struct Rig {
+    priv settings: Settings
+    priv kit: Kit
+    priv ground: bloodshot.MeshId
+    priv card: bloodshot.MeshId
+}
+
+priv fn controls(mut params: bloodshot.FilmParams) -> Settings fails { bloodshot.Error } {
+    let model = params.integer(bloodshot.IntParam {
+        name: "model", initial: 0, min: 0, max: MODEL_COUNT - 1, help: "Model index"
+    })?
+    let view = params.integer(bloodshot.IntParam {
+        name: "view", initial: 1, min: 0, max: 4, help: "0 export, 1 sheet, 2 game distance, 3 close front, 4 close back"
+    })?
+    Settings { model, view }
+}
+
+priv fn draw_model(r: Rig, mut s: bloodshot.Scene3D, pose: bloodshot.Transform3D, named: bool) {
+    for part in r.kit.parts {
+        if part.mat == MARK && !named { continue }
+        s.instance(part.mesh, pose.compose(bloodshot.Transform3D.at(part.pivot)), mat_of(part.mat))
+        if named { s.set_instance_name("${part.name}#${mat_name(part.mat)}") }
+    }
+}
+
+priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
+    let size = r.kit.hi.sub(r.kit.lo)
+    let span = std.f32.max(size.y, std.f32.max(size.x, size.z))
+    let mid = size.y * 0.5
+    let view = r.settings.view
+    // Map pieces are centred on their origin; stand them on the preview floor.
+    let lift = std.f32.max(0.0, -r.kit.lo.y)
+    let eye = if view == 2 { if span > 9.0 { v(0.0, span * 1.6, span * 4.2) } else { v(0.0, 20.0, 28.0) } } else if view >= 3 { v(0.0, mid + span * 0.6, span * 2.3) }
+              else { v(0.0, mid + span * 1.3, span * 4.6) }
+    let aim = if view == 2 { v(0.0, 0.5, 0.0) } else { v(0.0, mid, 0.0) }
+    let cam = bloodshot.Camera3D.photograph(eye, aim, eye.sub(aim).length(), 0.024, 0.05, 0.0)
+    s.begin_shutter(cam, cam, bloodshot.Trace3D {
+        spp: 24u32, bounces: 3u32, sample_key: .Some(7u64), denoise_passes: 2u32
+        environment: v(0.10, 0.12, 0.17), exposure: 1.6
+    })
+    if view == 0 {
+        draw_model(r, mut s, bloodshot.Transform3D {}, true)
+        return
+    }
+    if view == 3 {
+        draw_model(r, mut s, at(0.0, lift, 0.0).yaw(-0.65), false)
+    } else if view == 4 {
+        draw_model(r, mut s, at(0.0, lift, 0.0).yaw(2.6), false)
+    } else if view == 1 {
+        let gap = span * 1.25
+        draw_model(r, mut s, at(-gap, lift, 0.0).yaw(-0.6), false)
+        draw_model(r, mut s, at(0.0, lift, 0.0).yaw(1.5708), false)
+        draw_model(r, mut s, at(gap, lift, 0.0).yaw(3.7), false)
+    } else {
+        let wide = size.x > 2.5 || size.z > 2.5
+        if wide {
+            draw_model(r, mut s, at(0.0, lift, 0.0).yaw(-0.5), false)
+        } else {
+            for i in 0..12 {
+                let col = (i % 4).to_f32() - 1.5
+                let row = (i / 4).to_f32() - 1.0
+                draw_model(r, mut s, at(col * 1.8, lift, row * 1.8).yaw(-0.5), false)
+            }
+        }
+    }
+    s.instance(r.ground, at(0.0, -0.005, 0.0).scaled(400.0, 1.0, 400.0), bloodshot.Material3D {
+        albedo: v(0.035, 0.04, 0.05), roughness: 0.9
+    })
+    let reach = if view == 2 { if span > 9.0 { span * 4.0 } else { 34.0 } } else { span * 4.0 }
+    let up = v(0.0, 1.0, 0.0)
+    let power = reach * reach * 9.0
+    s.area_light(r.card, v(-reach * 0.8, reach, reach * 0.9), aim, up, reach * 0.6, reach * 0.6, v(power, power * 0.92, power * 0.8))
+    s.area_light(r.card, v(reach, reach * 0.5, -reach * 0.6), aim, up, reach * 0.5, reach * 0.5, v(power * 0.25, power * 0.3, power * 0.4))
+}
+
+impl bloodshot.Painter for Rig {
+    fn draw(r: Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("model", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            expose(r, mut stage.scene3d)
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.studio_neutral())
+        }
+    }
+}
+
+priv fn film(settings: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let kit = Kit {}
+    build_model(settings.model, mut kit, mut g)
+    let rig = Rig {
+        settings, kit: move kit
+        ground: g.add(bloodshot.Mesh3D.disc(1.0, 24))
+        card: g.add(bloodshot.Mesh3D.panel())
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Model")
+    seq.seek(bloodshot.ms(100))
+    bloodshot.Scene<Rig> {
+        title: "Rimkit", duration_ns: bloodshot.ms(100), rig: move rig, geometry: move g
+        spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+priv fn bind_controls(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> {
+    try { .Ok(controls(mut p)?) } catch { e => .Err(e) }
+}
+
+priv fn build_film(s: Settings) -> Result<bloodshot.Scene<Rig>, bloodshot.Error> {
+    try { .Ok(film(s)?) } catch { e => .Err(e) }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    bloodshot.run_parametric_cli(args, bind_controls, build_film)
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

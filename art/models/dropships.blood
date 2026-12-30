@@ -1,0 +1,90 @@
+/// Breakwater troop landers. Static hulls; landing.rs handles flight and exhaust.
+/// Both use +Z forward. All ports are in the same frame as the feet at Y=0.
+namespace bloodshot.rimkit
+
+/// Four open lift wells: dark vanes against a hot ring, armoured lips, a fixed centre cap.
+priv fn league_lift(mut hull: bloodshot.Mesh3D, mut plate: bloodshot.Mesh3D, mut dark: bloodshot.Mesh3D,
+                    mut metal: bloodshot.Mesh3D, mut glow: bloodshot.Mesh3D, x: f32, z: f32) {
+    let axis = at(x, 0.0, z)
+    turn(mut hull, [p(1.3, 1.55), p(1.7, 1.7), p(2.7, 3.2), p(2.8, 3.75), p(2.6, 4.25), p(1.95, 4.25), p(1.3, 1.55)], 12, axis)
+    turn(mut plate, [p(2.62, 3.98), p(2.75, 4.17), p(2.57, 4.57), p(2.19, 4.64), p(1.96, 4.42), p(1.9, 4.15)], 12, axis)
+    turn(mut metal, [p(1.18, 1.52), p(1.55, 1.48), p(1.7, 1.7), p(1.66, 2.12)], 10, axis)
+    tube(mut glow, v(x, 1.5, z), v(x, 1.73, z), 1.25, 1.26, 10)
+    turn(mut glow, [p(2.71, 3.35), p(2.82, 3.45), p(2.84, 3.68), p(2.76, 3.76)], 12, axis)
+    tube(mut dark, v(x, 1.68, z), v(x, 3.68, z), 1.32, 1.95, 12)
+    hoop(mut glow, v(x, 4.02, z), 1.79, 0.19, 12, 4)
+    for i in 0..8 {
+        let a = TAU * i.to_f32() / 8.0
+        let b = a + 0.39
+        strut(mut metal, v(x + std.f32.sin(a) * 0.4, 4.12, z + std.f32.cos(a) * 0.4),
+              v(x + std.f32.sin(b) * 1.82, 3.89, z + std.f32.cos(b) * 1.82), 0.45, 0.16)
+    }
+    turn(mut plate, [p(0.0, 3.65), p(0.72, 3.8), p(0.68, 4.25), p(0.36, 4.52), p(0.0, 4.55)], 8, axis)
+    ring_of(mut dark, v(x, 4.62, z), 2.38, 6, 0.0, TAU, v(0.22, 0.12, 0.35))
+}
+
+/// The troop well sits between two long flotation shoes. Cutaways between the four
+/// nacelles give both side doors a clear lane out, even with the lift wells turning.
+priv fn league_dropship(mut k: Kit, mut g: bloodshot.Geometry3D) {
+    let hull = bloodshot.Mesh3D {}
+    let plate = bloodshot.Mesh3D {}
+    let dark = bloodshot.Mesh3D {}
+    let metal = bloodshot.Mesh3D {}
+    let glow = bloodshot.Mesh3D {}
+    let o = v(0.0, 0.0, 0.0)
+    let keel = at(0.0, 3.25, 0.0).pitch(HALF_PI).scaled(1.38, 1.0, 1.0)
+    turn(mut hull, [p(0.0, -6.4), p(1.65, -6.4), p(2.25, -5.0), p(2.53, -2.0), p(2.53, 3.0), p(2.35, 5.6), p(1.85, 7.1), p(1.1, 7.85), p(0.0, 8.1)], 12, keel)
+    // Pilot blister and two nested pressure collars, seen as a single large ring overhead.
+    let bridge = at(0.0, 0.0, 3.35).scaled(1.0, 1.0, 1.24)
+    turn(mut plate, [p(2.35, 4.0), p(3.0, 4.7), p(2.92, 5.42), p(2.35, 6.03), p(1.8, 6.08), p(1.65, 5.6)], 12, bridge)
+    turn(mut glow, [p(3.0, 4.8), p(3.06, 4.87), p(3.02, 5.15), p(2.88, 5.24)], 12, bridge)
+    turn(mut dark, [p(0.0, 5.3), p(1.93, 5.76), p(1.78, 6.4), p(1.35, 6.85), p(0.0, 6.97)], 12, bridge)
+    turn(mut plate, [p(1.67, 6.48), p(1.55, 6.76), p(0.88, 7.0), p(0.0, 7.04)], 12, bridge)
+    turn(mut glow, [p(1.78, 6.03), p(1.9, 6.09), p(1.84, 6.27), p(1.69, 6.33)], 12, bridge)
+    // A row of raised rib covers with a spine of vented metal down the aft deck.
+    for i in 0..4 {
+        let z = -4.85 + i.to_f32() * 1.13
+        hoopx(mut plate, at(0.0, 3.35, z).pitch(HALF_PI).scaled(1.32, 1.0, 1.0), 2.35, 0.29, 12, 5)
+        bx(mut dark, v(0.0, 5.94, z), v(1.36, 0.24, 0.74))
+        bx(mut metal, v(0.0, 6.11, z), v(1.08, 0.15, 0.33))
+    }
+    for i in 0..2 {
+        let s = i.to_f32() * 2.0 - 1.0
+        let x = s * 1.65
+        let drive = at(x, 3.2, 0.0).pitch(HALF_PI)
+        turn(mut metal, [p(0.7, -8.0), p(1.1, -8.0), p(1.32, -7.3), p(1.27, -6.8), p(1.0, -6.3)], 10, drive)
+        turn(mut plate, [p(1.13, -7.06), p(1.48, -6.8), p(1.5, -5.8), p(1.3, -4.9)], 10, drive)
+        tube(mut glow, v(x, 3.2, -8.0), v(x, 3.2, -7.55), 0.8, 0.9, 10)
+        hoopx(mut glow, at(x, 3.2, -7.53).pitch(HALF_PI), 1.25, 0.115, 10, 4)
+        // Sledge shoes, oleos and open yokes.
+        turn(mut dark, [p(0.0, -5.7), p(0.6, -5.1), p(0.8, -3.8), p(0.8, 4.1), p(0.6, 5.3), p(0.0, 6.0)], 8, at(s * 2.65, 0.4, 0.0).pitch(HALF_PI).scaled(1.0, 1.0, 0.5))
+        for j in 0..2 {
+            let end = j.to_f32() * 2.0 - 1.0
+            let z = end * 4.5
+            tube(mut metal, v(s * 2.65, 0.4, z), v(s * 1.78, 2.6, z), 0.33, 0.5, 6)
+            tube(mut plate, v(s * 2.65, 0.33, z), v(s * 2.44, 0.98, z), 0.63, 0.5, 8)
+            for n in 0..2 {
+                let offset = n.to_f32() * 2.0 - 1.0
+                strut(mut hull, v(s * 2.1, 3.6, z + offset * 1.5 - end), v(s * 5.5, 3.4, z + offset * 0.83), 1.3, 1.3)
+                hose(mut plate, [v(s * 1.8, 5.0, z + offset * 1.6 - end), v(s * 3.6, 4.55, z + offset - end * 0.5), v(s * 5.1, 4.0, z + offset * 0.8)], 0.3, 6)
+            }
+            league_lift(mut hull, mut plate, mut dark, mut metal, mut glow, s * 7.0, z)
+        }
+        // Side loading hatches with double leaves, signal bar and toe step.
+        bx(mut dark, v(s * 3.27, 3.0, 0.0), v(0.65, 3.05, 3.45))
+        for j in 0..2 {
+            let z = j.to_f32() * 1.5 - 0.75
+            bx(mut plate, v(s * 3.61, 2.92, z), v(0.18, 2.46, 1.42))
+            bx(mut dark, v(s * 3.74, 3.55, z), v(0.15, 0.49, 1.02))
+        }
+        bx(mut glow, v(s * 3.62, 4.33, 0.0), v(0.18, 0.19, 2.95))
+        bx(mut metal, v(s * 3.52, 1.44, 0.0), v(1.3, 0.25, 3.32))
+        tube(mut hull, v(s * 2.0, 3.0, 6.2), v(s * 2.0, 3.0, 7.43), 0.76, 0.48, 8)
+        tube(mut glow, v(s * 2.0, 3.0, 7.4), v(s * 2.0, 3.0, 7.5), 0.38, 0.36, 8)
+    }
+    put(mut k, mut g, "hull", o, L_HULL, hull)
+    put(mut k, mut g, "hull", o, L_PLATE, plate)
+    put(mut k, mut g, "hull", o, L_DARK, dark)
+    put(mut k, mut g, "hull", o, L_METAL, metal)
+    put(mut k, mut g, "hull", o, L_GLOW, glow)
+}

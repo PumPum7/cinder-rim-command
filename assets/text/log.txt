@@ -1,0 +1,36 @@
+# Battle log phrases. Format agreed with ui: Key=phrase, one per line.
+# A log line is "{name} {stance} {reason}." so stances are third-person verbs
+# and reasons are suffixes with no final punctuation. Keys match the sim enums.
+# Routed, Rallied and ObjectiveTaken are clauses that follow an officer or faction name.
+# Voiced variants per trait live in voices.txt.
+Advance=advances
+Hold=holds
+Flank=swings wide
+Retreat=pulls back
+FollowingOrder=as ordered
+BetterCover=for better cover
+OpenFlank=on an open flank
+Outnumbered=against poor odds
+MoraleBroken=with nerve gone
+HeavyLosses=after heavy losses
+SupportingAlly=to cover a neighbour
+PressingAdvantage=while the enemy reels
+Routed=has broken and is running
+Rallied=has the squad back in hand
+ObjectiveTaken=holds the objective
+# Support, siege and carriers. Clauses follow an officer name, no final punctuation.
+# Healed and the Shell lines follow the acting squad's officer. Loaded and Unloaded
+# follow the officer of the squad that boarded or got out, not the carrier's.
+Healed=has patched up the wounded
+ShellLaunched=has a shell in the air
+ShellLanded=has a shell down
+Loaded=is aboard the carrier
+Unloaded=is out of the carrier and on foot
+# Squad card statuses, at most 12 characters.
+CardHealed=Healing
+CardShellLaunched=Shell away
+CardShellLanded=Shell down
+CardLoaded=Boarded
+CardUnloaded=On foot
+CardPassenger=Aboard
+CardCarrying=Carrying

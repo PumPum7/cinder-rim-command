@@ -1,0 +1,527 @@
+# Decision situations 1 to 11.
+# Format in README.md. Ids and option letters follow the designer's table.
+#
+# For each situation <id>:
+#   decision.<id>.title        heading of the prompt
+#   decision.<id>.brief        the staff's one-line statement of the situation
+#   decision.<id>.ask.<x>      the officer asks and states a preference for option x
+#   decision.<id>.option.<x>   button label
+#   decision.<id>.cost.<x>     consequence shown beside the button, before the click
+#   decision.<id>.settled.<x>  log line when the officer settled it alone with x
+#   decision.<id>.result.<x>.* log line afterwards
+# Placeholders: {officer} asks or acts; {squad} is theirs; {ally} another officer of
+# ours; {enemy}; {walker}; {world}; {fleet}; {other} a second fleet or officer.
+# Situations 1 to 4 have the most variants.
+
+# 1. Rearguard ----------------------------------------------------------------
+[decision.rearguard.title]
+Rearguard
+
+[decision.rearguard.brief]
+We are pulling back with {enemy} in range. Someone could hold while the rest go.
+
+[decision.rearguard.ask.a]
+{officer}: Someone has to hold the door. Name them. If it's me, say so plainly.
+{officer}: We can't all leave at once. Pick a squad. I'd pick mine.
+
+[decision.rearguard.ask.b]
+{officer}: We all go together and take what comes. I won't choose who stays.
+{officer}: Everyone runs. It'll cost each of us a little instead of one of us everything.
+
+[decision.rearguard.ask.c]
+{officer}: Don't order it. Ask. Someone will step up, and it matters that they chose.
+{officer}: Call for a volunteer. You'll get one. You may not like who.
+
+[decision.rearguard.option.a]
+{officer} holds. The rest go.
+
+[decision.rearguard.option.b]
+Everyone runs
+
+[decision.rearguard.option.c]
+Ask for a volunteer
+
+[decision.rearguard.cost.a]
+{squad} covers the retreat and may be lost. {officer}'s friends lose loyalty even if the squad survives.
+
+[decision.rearguard.cost.b]
+Every squad takes fire in the back. Nobody is singled out.
+
+[decision.rearguard.cost.c]
+A volunteer's friends lose loyalty. If nobody steps forward, everyone runs under fire.
+
+[decision.rearguard.settled.a]
+{officer} has turned the squad round and is holding. Nobody asked.
+{officer}: We'll keep the door. Go. That isn't a request.
+
+[decision.rearguard.settled.b]
+{officer} has refused to stay behind. All squads are running.
+{officer}: No. Not for this ground. We leave with the rest.
+
+[decision.rearguard.result.a.lived]
+{officer} held and came out. The squad is calling it the door.
+
+[decision.rearguard.result.a.lost]
+{squad} held until the others were clear. It did not follow.
+
+[decision.rearguard.result.b]
+All squads are clear. All of them were hit on the way.
+
+[decision.rearguard.result.c.volunteer]
+{officer}: Mine. We'll stay. Get them out.
+
+[decision.rearguard.result.c.none]
+Nobody answered the call. Everyone is running.
+
+# 2. Their surrender ----------------------------------------------------------
+[decision.their_surrender.title]
+They want to surrender
+
+[decision.their_surrender.brief]
+An enemy squad is broken, cornered and showing empty hands.
+
+[decision.their_surrender.ask.a]
+{officer}: They're finished and they know it. Let me take them. It costs a guard, that's all.
+{officer}: They've put their weapons down. I'd like to accept before somebody gets ideas.
+
+[decision.their_surrender.ask.b]
+{officer}: I can't spare a squad to mind prisoners. Say the word and this ends here.
+{officer}: They were shooting at us a minute ago. I don't have to take their hands now.
+
+[decision.their_surrender.option.a]
+Accept
+
+[decision.their_surrender.option.b]
+Refuse
+
+[decision.their_surrender.cost.a]
+Prisoners, worth supply or an exchange. One squad guards them for a minute. Their squads will give up sooner from now on.
+
+[decision.their_surrender.cost.b]
+They fight to the last and do damage. {enemy} stops surrendering to you. Your careful officers will think less of you.
+
+[decision.their_surrender.settled.a]
+{officer} has accepted the surrender and posted a guard.
+{officer} took their weapons and gave them water. One squad is tied up for a minute.
+
+[decision.their_surrender.settled.b]
+{officer} did not accept. The squad fired. This will need answering afterwards.
+
+[decision.their_surrender.result.a]
+Prisoners taken. They sat down where they stood.
+
+[decision.their_surrender.result.b]
+The cornered squad fought to the end. It took some of ours with it.
+
+# 3. Our surrender ------------------------------------------------------------
+[decision.our_surrender.title]
+Permission to surrender
+
+[decision.our_surrender.brief]
+{squad} is cut off, under a third strength, and close to breaking.
+
+[decision.our_surrender.ask.a]
+{officer}: We're cut off and there are few of us left. I'm asking to give up while I can still ask.
+{officer}: I can lose them all in five minutes or keep them alive in a cage. I'd like your leave for the cage.
+
+[decision.our_surrender.ask.b]
+{officer}: We're cut off. I'm reporting it, not asking for anything. Tell me to hold and we hold.
+{officer}: They've offered terms. I'd rather not hear them. Your order.
+
+[decision.our_surrender.ask.c]
+{officer}: We're cut off but not far. If {ally} comes now, there's a way out. Only now.
+{officer}: There's a gap on our side of this. It needs somebody on the outside. Soon.
+
+[decision.our_surrender.option.a]
+Permit it
+
+[decision.our_surrender.option.b]
+Forbid it
+
+[decision.our_surrender.option.c]
+{ally} breaks through
+
+[decision.our_surrender.cost.a]
+{squad} and {officer} are captured. They can be exchanged later. The whole field loses a little heart.
+
+[decision.our_surrender.cost.b]
+{squad} is probably destroyed. Survivors are marked Unbroken. {officer} will trust you less.
+
+[decision.our_surrender.cost.c]
+May save them. May lose two squads. If it works, the two officers will stand by each other.
+
+[decision.our_surrender.settled.a]
+{officer} has surrendered the squad without asking.
+{officer}: I didn't call it in. You'd have said no, and they'd be dead.
+
+[decision.our_surrender.settled.b]
+{officer} has not asked for terms and will not. The squad is fighting where it stands.
+
+[decision.our_surrender.result.a]
+{squad} has laid down arms. {officer} went last.
+
+[decision.our_surrender.result.b.lost]
+{squad} fought until it could not. No one is answering.
+
+[decision.our_surrender.result.b.lived]
+What is left of {squad} is still there, and still shooting.
+
+[decision.our_surrender.result.c.saved]
+{ally} is through. {squad} is coming out with them.
+
+[decision.our_surrender.result.c.failed]
+{ally} could not reach them. Now there are two squads in the pocket.
+
+# 4. The prize ----------------------------------------------------------------
+[decision.prize.title]
+The prize
+
+[decision.prize.brief]
+{target} is exposed, and won't be for long.
+
+[decision.prize.target]
+Their command post
+A fuel store
+The fallen walker's core
+
+[decision.prize.ask.a]
+{officer}: {target} is open. Two minutes, maybe. Let me go and get it.
+{officer}: I can see {target} from here and nobody's standing on it. Say yes quickly.
+
+[decision.prize.ask.b]
+{officer}: {target} is open. It's also a long way past our line. I'm reporting it, not recommending it.
+{officer}: There's a prize out there. There's also only one way back from it. Your call.
+
+[decision.prize.option.a]
+Send {officer}
+
+[decision.prize.option.b]
+Leave it
+
+[decision.prize.cost.a]
+If taken: supply now, or their fleet cannot move next turn. {squad} will be deep and may be cut off.
+
+[decision.prize.cost.b]
+Nothing lost. A bold officer will remember being told no.
+
+[decision.prize.settled.a]
+{officer} has gone for {target} without asking.
+{officer}: Going for it. You can approve it afterwards.
+
+[decision.prize.settled.b]
+{officer} saw {target} open and said nothing. The squad stayed put.
+
+[decision.prize.result.a.taken]
+{officer} has it. Now for the way back.
+
+[decision.prize.result.a.cut_off]
+{officer} reached it. The gap has closed behind the squad.
+
+[decision.prize.result.a.failed]
+{officer} did not reach it. The squad is in the open, a long way out.
+
+[decision.prize.result.b]
+The chance has closed. {officer} watched it go.
+
+# 5. Danger close -------------------------------------------------------------
+[decision.danger_close.title]
+Danger close
+
+[decision.danger_close.brief]
+{officer} has a clear shot at an enemy squad locked together with {ally}'s.
+
+[decision.danger_close.ask.a]
+{officer}: I have the shot. {ally} is inside it. I'd fire. I'd also want it in writing.
+
+[decision.danger_close.ask.b]
+{officer}: I have the shot but {ally} is inside fifteen metres. I'm holding fire. Confirm.
+
+[decision.danger_close.option.a]
+Fire
+
+[decision.danger_close.option.b]
+Hold fire
+
+[decision.danger_close.cost.a]
+Destroy the enemy squad. {ally}'s squad loses a third of its remaining health. {ally} loses trust in {officer} and you.
+
+[decision.danger_close.cost.b]
+{ally} fights it out without help.
+
+[decision.danger_close.settled.a]
+{officer} fired into the melee. {ally}'s squad was in it.
+
+[decision.danger_close.settled.b]
+{officer} held fire. Our own people were too close.
+
+[decision.danger_close.result.a]
+The enemy squad is gone. {ally} reports our own troops were hit.
+
+# 6. The fallen machine -------------------------------------------------------
+[decision.fallen_machine.title]
+The fallen machine
+
+[decision.fallen_machine.brief]
+{walker} is crippled and the field is going against us.
+
+[decision.fallen_machine.ask.a]
+{officer}: {walker} can't walk out. I'd rather wreck it than hand it over.
+
+[decision.fallen_machine.ask.a.synod]
+{officer}: {walker} cannot leave. Let me close its ledger properly. I need twenty seconds and I will be shot at.
+
+[decision.fallen_machine.ask.b]
+{officer}: Ninety seconds and recovery can lift {walker}. Somebody has to stand round it that long.
+
+[decision.fallen_machine.ask.b.synod]
+{officer}: Nine years went into {walker}. Give me ninety seconds and a ring of levy and it goes home.
+
+[decision.fallen_machine.ask.c]
+{officer}: It's a machine. Leave it. I can't replace the people.
+
+[decision.fallen_machine.option.a]
+Scuttle it
+
+[decision.fallen_machine.option.b]
+Hold for recovery
+
+[decision.fallen_machine.option.c]
+Leave it
+
+[decision.fallen_machine.cost.a]
+{walker} is lost and {enemy} gets nothing.
+
+[decision.fallen_machine.cost.a.synod]
+{walker} is lost and {enemy} gets nothing. The rite takes 20 seconds under fire.
+
+[decision.fallen_machine.cost.b]
+Keep {walker} intact under guard for 90 seconds to recover it. Lose the guard or run out of time and we lose it.
+
+[decision.fallen_machine.cost.c]
+{enemy} salvages it for supply.
+
+[decision.fallen_machine.cost.c.synod]
+{enemy} salvages it. Every officer you have will know you left a made thing to them.
+
+[decision.fallen_machine.settled.a]
+{officer} has scuttled {walker} rather than leave it.
+
+[decision.fallen_machine.settled.b]
+{officer} will not leave {walker}. The squad is forming round it.
+
+[decision.fallen_machine.result.a]
+{walker} scuttled. Nothing left to salvage.
+
+[decision.fallen_machine.result.a.synod]
+The rite is said. {walker} is slag. Its keeper has taken the blank plate.
+
+[decision.fallen_machine.result.b.saved]
+Recovery has {walker}. The guard can move out.
+
+[decision.fallen_machine.result.b.failed]
+Recovery couldn't lift {walker} in time. The machine is lost.
+
+[decision.fallen_machine.result.c]
+We left {walker} behind. The enemy has the salvage.
+
+# 7. Disobedience (aftermath) -------------------------------------------------
+[decision.disobedience.title]
+Departure from orders
+
+[decision.disobedience.brief.worked]
+{officer} left the order behind, and it won us {what}.
+
+[decision.disobedience.brief.failed]
+{officer} left the order behind, and it cost us {what}.
+
+[decision.disobedience.ask]
+{officer}: I did what the ground asked for. You'll do what you think right. So did I.
+{officer}: My report is on your desk. It is complete. It is also not an apology.
+
+[decision.disobedience.option.a]
+Commend
+
+[decision.disobedience.option.b]
+Reprimand
+
+[decision.disobedience.option.c]
+Relieve of command
+
+[decision.disobedience.cost.a]
+{officer} trusts you more. Every other officer takes it as licence.
+
+[decision.disobedience.cost.b]
+If it failed, {officer} accepts it. If it worked, {officer} resents it.
+
+[decision.disobedience.cost.c]
+{officer} goes to the reserve. Their friends think less of you. The squad starts its next battle shaken.
+
+[decision.disobedience.result.a]
+{officer} is commended. The other officers have read the citation closely.
+
+[decision.disobedience.result.b]
+{officer} is reprimanded. It is on the file.
+
+[decision.disobedience.result.c]
+{officer} has handed over the squad. Nobody enjoyed the parade.
+
+# 8. Short rations (campaign) -------------------------------------------------
+[decision.short_rations.title]
+Short rations
+
+[decision.short_rations.brief]
+The stores will feed {fleet} or {other}. Not both.
+
+[decision.short_rations.option.a]
+Feed {fleet}
+
+[decision.short_rations.option.b]
+Feed {other}
+
+[decision.short_rations.option.c]
+Split it
+
+[decision.short_rations.cost.a]
+{other} goes out of supply. Its commander will hold it against you, and against {fleet}.
+
+[decision.short_rations.cost.b]
+{fleet} goes out of supply. Its commander will hold it against you, and against {other}.
+
+[decision.short_rations.cost.c]
+Both fleets fight their next battle hungry and low.
+
+[decision.short_rations.settled]
+The quartermaster fed {fleet}, which is in contact. {other} got the apology.
+
+# 9. Exchange (campaign) ------------------------------------------------------
+[decision.exchange.title]
+Exchange
+
+[decision.exchange.brief]
+{enemy} holds {officer} and will talk terms.
+
+[decision.exchange.option.a]
+Trade prisoners
+
+[decision.exchange.option.b]
+Pay in supply
+
+[decision.exchange.option.c]
+Refuse
+
+[decision.exchange.cost.a]
+{officer} comes back and remembers who sent for them. So do their friends. We give up our prisoners.
+
+[decision.exchange.cost.b]
+{officer} comes back and remembers who sent for them. So do their friends. It costs supply.
+
+[decision.exchange.cost.c]
+{officer} stays. They may be turned, or lost. Their friends will know you refused.
+
+[decision.exchange.result.returned]
+{officer} is back across the line. Thinner. Asked for a squad before a meal.
+
+[decision.exchange.result.refused]
+The offer has lapsed. {officer} has been moved somewhere we can't see.
+
+# 10. Hold or burn ------------------------------------------------------------
+[decision.hold_or_burn.title]
+Hold or burn
+
+[decision.hold_or_burn.brief]
+We are about to lose {world}, and the works with it.
+
+[decision.hold_or_burn.option.a]
+Wreck the works
+
+[decision.hold_or_burn.option.b]
+Leave it standing
+
+[decision.hold_or_burn.option.c]
+Fight for it
+
+[decision.hold_or_burn.cost.a]
+Nobody gets its yield for six turns. Officers raised on {world} will not thank you.
+
+[decision.hold_or_burn.cost.b]
+{enemy} builds there from next turn.
+
+[decision.hold_or_burn.cost.c]
+A battle at long odds.
+
+[decision.hold_or_burn.settled.b]
+The works at {world} were left standing.
+
+[decision.hold_or_burn.result.a.league]
+The vats at {world} are drained. Nothing was in them. That was checked twice.
+
+[decision.hold_or_burn.result.a.synod]
+The furnace at {world} is cold. It took an hour to kill and will take years to forgive.
+
+# 11. Two commanders (campaign) -----------------------------------------------
+[decision.two_commanders.title]
+Two commanders
+
+[decision.two_commanders.brief]
+{officer} and {other} each blame the other for {world}. They are in the same fleet.
+
+[decision.two_commanders.option.a]
+Transfer {other}
+
+[decision.two_commanders.option.b]
+Tell them to get on with it
+
+[decision.two_commanders.option.c]
+Promote {officer} over {other}
+
+[decision.two_commanders.cost.a]
+{other} goes to another fleet, trusts you less, and takes the grievance along.
+
+[decision.two_commanders.cost.b]
+Even odds. They settle it, or one of them ignores an order next battle.
+
+[decision.two_commanders.cost.c]
+One clear commander. One bitter subordinate.
+
+[decision.two_commanders.result.b.settled]
+{officer} and {other} are speaking again. In full sentences, according to witnesses.
+
+[decision.two_commanders.result.b.worse]
+{officer} and {other} are no longer speaking. The staff carries notes.
+
+# Marks. mark.<id> is the name on the card; mark.<id>.card is the line under it.
+[mark.held_the_door]
+Held the door
+
+[mark.held_the_door.card]
+Stayed so the others could leave, and lived.
+
+[mark.left_behind]
+Left behind
+
+[mark.left_behind.card]
+Was ordered to stay while the rest went. Has not mentioned it.
+
+[mark.unbroken]
+Unbroken
+
+[mark.unbroken.card]
+Was refused leave to surrender and fought on.
+
+[mark.took_the_initiative]
+Took the initiative
+
+[mark.took_the_initiative.card]
+Went for the prize unasked. It worked, which is the trouble.
+
+[mark.fired_on_their_own]
+Fired on their own
+
+[mark.fired_on_their_own.card]
+Took the shot with our people inside it.
+
+[mark.came_back]
+Came back
+
+[mark.came_back.card]
+Was a prisoner. Was sent for.

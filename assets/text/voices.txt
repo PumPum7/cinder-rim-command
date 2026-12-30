@@ -1,0 +1,213 @@
+# What an officer says when a decision is logged. Key: reason.<Reason>.<voice>
+# The words are the officer's own, shown after the plain log line. See README.md.
+
+[reason.FollowingOrder.plain]
+Orders received. Moving.
+As ordered.
+Understood. On it.
+
+[reason.FollowingOrder.bold]
+About time. Going.
+You point, we go.
+An order I like. Note the date.
+
+[reason.FollowingOrder.careful]
+Understood. We'll do it properly.
+As ordered, cover to cover.
+Complying. Open ground noted, for the record.
+
+[reason.FollowingOrder.dutiful]
+The order is clear. We carry it out.
+As written.
+You said it. We do it.
+
+[reason.FollowingOrder.sly]
+As ordered, more or less in that order.
+Complying. Details on request.
+You'll get the result. Don't watch too closely.
+
+[reason.BetterCover.plain]
+Shifting to cover.
+Found a wall. Using it.
+Getting something solid in front of us.
+
+[reason.BetterCover.bold]
+Taking cover. Briefly.
+Cover, then we go again.
+Behind the rocks, under protest.
+
+[reason.BetterCover.careful]
+Better cover close by. Worth the walk.
+Moving to cover. I'd like to keep these people.
+That position cost us. This one is cheaper.
+
+[reason.BetterCover.dutiful]
+Still on task, from behind something.
+Adjusting position. The order stands.
+Using cover. That is within the order.
+
+[reason.BetterCover.sly]
+Found a spot they can't see into.
+A fold in the ground. They haven't noticed.
+Relocating. Let them shoot where we were.
+
+[reason.OpenFlank.plain]
+Their flank is open. Taking it.
+Nobody's watching their side. Going round.
+They've left a gap. Using it.
+
+[reason.OpenFlank.bold]
+Their side is wide open. Going in.
+Flank's bare. Hitting it now.
+They left a door open. Rude not to.
+
+[reason.OpenFlank.careful]
+Their flank is unguarded. I checked twice. Going.
+Open flank, low risk. Taking it while it lasts.
+A way round, mostly in cover. Acceptable.
+
+[reason.OpenFlank.dutiful]
+Their flank is open. Taking it serves the order.
+Going round. Same objective, shorter list.
+Leaving the line of advance. Same aim.
+
+[reason.OpenFlank.sly]
+They're all looking one way. We're not there.
+Found the side they forgot.
+Going round. I'll explain after.
+
+[reason.Outnumbered.plain]
+Too many of them here.
+We're outnumbered on this ground.
+More of them than us. Adjusting.
+
+[reason.Outnumbered.bold]
+They have the numbers. For now.
+Outnumbered. I've made a note to resent it.
+Too many, even for me. Don't repeat that.
+
+[reason.Outnumbered.careful]
+The count is against us. I don't take that fight.
+Wrong numbers for this ground. Saving the squad.
+I can hold this, or I can have a squad tomorrow.
+
+[reason.Outnumbered.dutiful]
+We're outnumbered. Reporting it, not refusing.
+The odds are poor. We'll do what can be done.
+Outnumbered. Know that before the next order.
+
+[reason.Outnumbered.sly]
+Too many to fight fair. Wasn't planning to.
+The numbers favour them. The ground needn't.
+Outnumbered here. So we won't be here.
+
+[reason.MoraleBroken.plain]
+They've had enough. I can't hold them.
+The squad's done. We're going.
+Nerve's gone. Bringing out who I can.
+
+[reason.MoraleBroken.bold]
+They won't go forward. I asked.
+The squad's broken. I'm going back with them.
+That was one push too many. Mine.
+
+[reason.MoraleBroken.careful]
+They're past it. Getting them clear.
+Their nerve is gone. I won't lose them too.
+Breaking contact. They can't take more today.
+
+[reason.MoraleBroken.dutiful]
+I've lost the squad. That is mine to report.
+They've broken. I'll bring them back.
+We could not hold. I'm sorry.
+
+[reason.MoraleBroken.sly]
+No trick fixes this. They're finished for now.
+Out of ideas they'll listen to. Withdrawing.
+They've stopped believing me. Fair enough.
+
+[reason.HeavyLosses.plain]
+We've lost too many.
+Half the squad is down.
+Losses are heavy here. Pulling back.
+
+[reason.HeavyLosses.bold]
+I've spent enough of them on this.
+Too many down. I'm stopping it.
+We paid for this ground and didn't get it.
+
+[reason.HeavyLosses.careful]
+Losses are past what this ground is worth.
+I have the names. That's enough for one position.
+We can't afford ten more minutes. Withdrawing.
+
+[reason.HeavyLosses.dutiful]
+Heavy losses. We held as long as we could.
+Reporting losses. We did what was ordered.
+There aren't enough of us left to carry it out.
+
+[reason.HeavyLosses.sly]
+This is costing more than it's buying.
+Bad trade. Ending it.
+I ran out of ways to make this cheap.
+
+[reason.SupportingAlly.plain]
+Covering our neighbours.
+They need help beside us. Giving it.
+Shifting fire to support the next squad.
+
+[reason.SupportingAlly.bold]
+Trouble next door. Making it our trouble.
+Going to help. Loudly.
+Someone's hitting our neighbours. Not for long.
+
+[reason.SupportingAlly.careful]
+If they fold, we're next. Supporting them.
+Covering our neighbours. Cheaper than new ones.
+Our flank is their squad. Keeping it there.
+
+[reason.SupportingAlly.dutiful]
+Leaving my mark to cover them. Note it later.
+They'd do it for us. Covering.
+Supporting them. I'll answer for the gap.
+
+[reason.SupportingAlly.sly]
+Their attackers have their backs to us. Helping.
+Lending a hand from an awkward angle.
+Our neighbours never agreed to be bait.
+
+[reason.PressingAdvantage.plain]
+They're wavering. Pushing.
+We have them moving. Keeping it that way.
+They're giving ground. Following up.
+
+[reason.PressingAdvantage.bold]
+They're breaking. Don't stop.
+Going in to finish it.
+They're running. So are we, same direction.
+
+[reason.PressingAdvantage.careful]
+They're shaken. This is the cheap moment.
+Advantage confirmed. Advancing, with care.
+It won't cost less than it does right now.
+
+[reason.PressingAdvantage.dutiful]
+They're giving way. Pressing, as ordered.
+The enemy is breaking. Following through.
+We have the advantage. Using it as ordered.
+
+[reason.PressingAdvantage.sly]
+They think it can't get worse. Pressing.
+They're off balance. One small push.
+They're busy with the last surprise. Here's one.
+
+# Acknowledgements by side, for order confirmation.
+[ack.league]
+Marked.
+Marked. Moving.
+Marked and understood.
+
+[ack.synod]
+Struck.
+Struck. Moving.
+Struck and entered.
