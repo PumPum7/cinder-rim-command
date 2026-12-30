@@ -1,161 +1,86 @@
-# Cinder Rim Command (working title)
+# Outer Rim Command
 
-Outer Rim Command is the project folder's name only.
+Command the Tidal League in a war against the Cinder Synod. Plan your next move across 28 worlds, watch your admirals fight in orbit, and lead ground assaults in real time.
 
-A strategy game about commanding a war you can't micromanage. You plan campaigns
-on a galactic map and give orders; officers and their squads fight the battles
-their own way, based on traits, morale and what they can see. The game interrupts
-you only when a decision is truly yours: a sacrifice, a surrender, a risky objective.
+**Single player · Turn-based campaign · Real-time battles with pause · Apple Silicon Mac**
 
-The setting is original. It has the mood of a galaxy-wide war, but its factions,
-characters, ships, worlds, art and music are our own.
+![The teal ships of the Tidal League meet the orange Cinder Synod fleet above Quietus Bar](docs/images/quietus-bar.jpg)
 
-Private prototype. Target platform: macOS on Apple Silicon.
+> “Someone has to hold the door. Name them. If it's me, say so plainly.”
 
-## Play
+Your officers can fight a battle without you. Then a retreat goes wrong, and one of them asks who should stay behind. You can name a squad, ask for a volunteer, or pull everyone out under fire. The officer you send might make it back. Their friends can still lose faith in you.
 
-**Apple Silicon:** build the app and ZIP from the workspace root with
-`python3 scripts/package-macos.py`, then open `dist/Cinder Rim Command.app`.
-The app bundles the assets and is signed locally, not notarized for distribution.
+[Start playing](#start-playing) · [Your first campaign](#your-first-campaign) · [Your first battle](#your-first-battle)
 
-### Run from source
+## Start playing
 
-Use Rust 1.100 and Xcode Command Line Tools on macOS. Run these from the
-workspace root. The first build compiles Bevy 0.20.1 and can take several minutes.
-The `dev` feature enables dynamic linking; launch through Cargo so the loader can
-find the libraries. Keep `assets/` in the workspace.
+This is a source build. On an Apple Silicon Mac with [Rust and Cargo](https://rustup.rs/) and the Xcode Command Line Tools installed, run this from the repository root:
 
 ```sh
-cargo run -p game --features dev                      # Start menu (also --screen start)
-cargo run -p game --features dev -- --screen battle
-cargo run -p game --features dev -- --screen galaxy
-cargo run -p game --features dev -- --screen battle --scenario descent --cinematic
-cargo run -p game --features dev -- --screen battle --scenario highwater --cinematic
-cargo run -p game --features dev -- --screen orbit --seed 1
+cargo run --locked -p game --features dev
 ```
 
-**New to commanding?** Choose **First battle** or **Highwater / 12v12**
-on the main menu, then **Guide my first order**. The battle stays paused while
-you try it. In Highwater, select **L3**, click **Take**, click **02** on the
-battlefield and press **Space**. You only need to intervene where you want to
-change the plan. To repeat the walkthrough, select **Field guide → Guide my orders**.
+The first build takes several minutes. The app and title screen currently say **Cinder Rim Command**. You're in the right place.
 
-**Battle**: command the Tidal League at Saltern Nine. The officers fight
-on their own if you just want to watch. To intervene:
+| Choose | What you'll play |
+| --- | --- |
+| **Guided first campaign** | A real campaign with short prompts for your opening turn. Pick **New campaign** to go straight to the map without help. |
+| **First battle** | A 6v6 assault across the salt pans of Saltern Nine. Learn to give orders while the battle is paused. |
+| **Breakwater / 8v8** | Reinforcements arrive by dropship. Get clear of orbital strikes, even when your own fleet is firing. |
+| **Highwater / 12v12** | Two waves of reinforcements, gunship runs, and a fight that shifts from the centre to the flanks. |
+| **Fleet engagement** | Watch an orbital battle play out. Pause, change speed, or replay it to see where the line broke. |
 
-- Click a League squad, tag or roster card, or press its number. Choose **T**ake,
-  **H**old, **J** (harass) or **F**all back, then click the ground. Esc cancels.
-- Space pauses. You can still issue orders. X cycles speed. L expands reports.
-- **F1** or **Field guide** opens tactics and controls. Esc closes it and restores
-  the previous pause state. A pending decision takes priority.
-- WASD pans; Q/E or middle drag orbits; the wheel zooms. C focuses on your
-  selection and V follows it. Pan to leave follow mode. Home restores the overview.
-- A commander can pause the battle for a decision up to twice. Click an option to
-  resume. The officer's preference is marked; the other choice can cost loyalty.
-- **F2** follows battle highlights. Move the camera, click or press F2 again to take over.
-- Enter on the result screen restarts a standalone battle or returns to the chart.
+## Your first campaign
 
-**Breakwater** (start menu, or `--scenario descent`) is a standalone 8v8 exercise.
-Six squads start on each side. The League's Pathfinder and Breacher flights land at
-30 and 60 seconds; Synod relief follows each ten seconds later. Avoid the marked
-16 m orbital strike zone, even when your side is firing. Low walls can be destroyed.
+![The opening campaign chart with Tessel Reach highlighted as a destination for the Ombrel Home Fleet](docs/images/campaign.jpg)
 
-**Highwater** is a 12v12 battle. Six squads open the attack. At 40 seconds three
-more land and the centre counts double. At 85 seconds the last three arrive and
-the outer points count double instead. Use **0**, **-**, **=** for squads 10–12
-after landing. Your officers adapt to the new objectives unless you give them
-orders. Watch for Bastion tanks, Howitzers and gunship attacks. Move the camera,
-click or press F2 to skip the opening fly-in.
+**Try this opening:** select **Move** for the Ombrel Home Fleet, then click **Tessel Reach**. It's two lanes away. Fleets travel one lane per turn, so you have time to change course if the Synod makes a move elsewhere.
 
-**Fleet engagement** goes straight to an autonomous orbital exercise. Space pauses;
-change playback speed, restart or press Esc to return. In a campaign, **Admiralty**
-sets your stance *before* End turn. The briefing offers a replay when fleets met.
-Watching or skipping it never changes the result. Losing orbit denies bombardment.
+Before you end the turn, decide whether to spend four materiel on a Line squad at Ombrel Sound. The squad joins the local garrison, not the departing fleet. You can choose **Keep funds** instead. The guide also lets you compare trade offers without signing a treaty.
 
-World battles use real forces: at nine or more squads on one side, Highwater rules
-apply with up to twelve per side. The briefing lists arrivals, support and existing
-ruins. Siege and orbital strikes can destroy large structures; those gaps remain
-until repaired.
+When fleets meet, your admirals fight according to the stance you set in **Admiralty**. If a ground battle follows, choose **Fight battle** to give orders yourself or **Let officers fight** to trust their judgment. Either way, casualties, damaged ships, and ruined buildings carry forward.
 
-**Guided first campaign** starts a real campaign using the selected seed and
-difficulty. Follow the gold highlights to plot a route, inspect supply, try a
-muster yard, compare treaty offers and see the result of your first turn.
-**Keep funds** skips recruitment. Comparing flags signs nothing. **End guide**
-leaves your campaign and orders intact. To use the guide in an existing war,
-choose **Menu / help → Guide this turn**. Loading a save leaves the guide off.
+**How to win:** control 22 worlds, hold the Synod capital of Hearthseat for three consecutive turns, or eliminate the last Synod squad and take all their yards. For a peaceful victory, open the **Embassy** and check the Escrow's terms for a Concord. If the war lasts 60 turns, a 30% lead in production wins. Otherwise it's a draw.
 
-**Galaxy**: inspect a world or fleet with left click; right-click a world to send
-an available fleet. Pan with WASD or middle drag, zoom with the wheel and reset
-with Home. **Officers** opens service records: select a name for rank, changes in
-traits, marks, bonds and recent service. **Delegate** sets orders you can still edit.
-Campaign decisions are optional; the dialog explains what happens if left unanswered.
-Use **Survey** to inspect a planet, fortify it or repair war damage. **Reports**
-shows turn summaries, worlds at risk, the enemy doctrine and the officer honour roll.
-Select Cadet, Standard or Veteran on the start screen before starting a new campaign.
-The difficulty affects Synod planning, not combat stats.
+You can end the guide without losing your orders and bring it back with **Menu / help → Guide this turn**. Remember to **Save** before quitting. **Continue** loads your last manual save.
 
-- **HQ** shows urgent orders and lets you pick a world on the bridge map.
-- **Embassy** lets you trade, guarantee neutral worlds or seek alliances.
-  For a peaceful victory, open the Escrow's talks and keep the terms on track.
-  A charter or guarantee protects unclaimed worlds from your own landings.
-- **Homefront** tracks displaced people and uprising warnings. Send a relief
-  convoy for three materiel before local pressure stays at 100 for a second turn.
-- **Survey → Works** builds local extractors and refineries. Keep the world
-  supplied to ship its goods and garrison it to help prevent strikes.
-- **Front** shows the last four turns of sightings, likely pressure points and
-  available feints for a selected light fleet. **Letters** offers personal requests
-  with follow-ups. From turn 9 look for a workers' refinery charter or a shelter
-  survey. Keep the signer supplied and in place until the reply. Unanswered
-  requests have a free default.
-- **Vote / Council** opens the Slack Bell. A new motion comes up every four turns
-  through turn 21. Choose a constituency or let the vote lapse. Spend support on
-  **Quiet skies**, **Yard detail** or **Priority lift** before ending a turn.
-  The two combat orders return one support if no battle qualifies.
+## Your first battle
 
-**Campaign saves are v8 only.** Start a new campaign if you have an earlier save.
-Loading an incompatible save won't replace it; a manual save overwrites the slot.
-The app keeps `saves/campaign.txt` and `saves/volume.txt` under
-`~/Library/Application Support/local.outer-rim-command/`. Cargo runs keep their
-own `saves/` under the working directory. Dispatch history starts fresh after loading;
-intelligence, works, ruins, letters, votes, ship damage, the latest orbital records,
-agreements and civilian conditions persist.
+![A League gunship passes over infantry fighting for the centre objective in Highwater](docs/images/highwater.jpg)
 
-**Sound settings** is on the start screen and in the chart's **Guide**. Click
-a bar or use its −/+ buttons. Levels save separately in `saves/volume.txt`.
-**M** toggles mute on any screen for this session.
+Choose **First battle → Guide my first order**. Select the highlighted infantry squad, choose **Take**, click the **02** label, then press **Space**. Your officer chooses how to get there. Watch the other squads carry out their own orders while you decide where to push next.
 
-## Capture and measure
+Only infantry on foot can capture a circle. At Saltern Nine, hold two of the three circles for 110 seconds to win. Enemy infantry contesting a circle you hold can pause the clock. Losing the majority resets it.
+
+**Playing Highwater?** Start with **02** and one outer circle. At 0:40 the centre counts double. At 1:25 the two outer circles count double instead. Watch the score as reinforcements land: the ground you need can change while you're holding it.
+
+| Battle control | Action |
+| --- | --- |
+| Space | Pause or resume. You can issue orders while paused. |
+| T / H / J / F | Take, hold, harass, or fall back. Click the destination after choosing an order. |
+| WASD / Q and E / wheel | Pan, orbit, or zoom. |
+| F1 | Open the field guide or repeat the order tutorial. |
+| F2 | Let the camera follow the action. Press again to take over. |
+
+<details>
+<summary>Build the Mac app, find your saves, or explore the source</summary>
+
+The game uses Rust and Bevy. The development build was tested with Rust 1.100 and Bevy 0.20.1. Start from the main menu for the guided introductions. Direct launches such as `--screen battle` and `--screen galaxy` skip them.
+
+To build a standalone app and ZIP on Apple Silicon, run:
 
 ```sh
-cargo run -p game --features dev -- --screen battle --follow 2 --size 1440x900 --shots 3,17 --out /tmp/league
-cargo run -p game --features dev -- --screen galaxy --size 1920x1080 --shots 4 --out /tmp/chart
+python3 scripts/package-macos.py
+open "dist/Cinder Rim Command.app"
 ```
 
-`--screen battle --scenario specialists` deploys a Carrier, Line, Breacher, Support,
-Siege and Walker on both sides for model and animation inspection. `--scenario`
-also accepts the simulator's named fields. `--seed` sets a standalone battle's
-simulation seed (default 1), including restarts. For example, try `--screen battle
---scenario mirror --seed 5`, keep the starting orders and decline the prize to see
-**Danger close**. `--follow` tracks a League roster slot;
-for example, `--screen battle --scenario specialists --follow 5` follows a launcher.
-Use `--follow 1` to watch a carrier pick up and deliver infantry. For **The fallen
-machine**, try `--screen battle --scenario field-ocean-league-6 --seed 38`, keep
-starting orders and leave the prize alone.
-`--distance 52` opens a mid-distance view of the advancing line. `--vsync off`
-requests unsynchronised presentation for benchmarking only (subject to display and
-backend support). `--size` requests physical pixels with a 1:1 UI scale factor. `--shots` takes a
-comma-separated list of elapsed app times in seconds, not simulation ticks. It
-writes PNGs such as `Battle-3.000.png` under `--out`, logs median and p95 frame
-intervals after the first second, then exits. Without `--out`, `screenshots/`
-sits beside `saves/` in Application Support for the app or the working directory
-for Cargo. Allow
-time for shaders and models to load; the first frame is rarely representative.
+The app bundles the assets and is signed locally, not notarized. The two ways of running the game use **separate saves**:
 
-## Technical documentation
+- **Cargo:** `saves/` in the working directory.
+- **Mac app:** `~/Library/Application Support/local.outer-rim-command/saves/`.
 
-- [Architecture and simulation contracts](docs/architecture.md)
-- [Campaign rules and save format](docs/campaign.md)
-- [Battle interface and controls](docs/ux.md)
-- [Art and model contracts](docs/art.md)
-- [Bloodshot build pipeline](docs/bloodshot.md)
-- [Audio and mixing](docs/audio.md)
+Each has one manual campaign slot (`campaign.txt`) and separate sound settings (`volume.txt`). The current build reads version 8 campaigns only.
+
+[Architecture](docs/architecture.md) · [Campaign rules](docs/campaign.md) · [Battle interface](docs/ux.md) · [Art](docs/art.md) · [Model pipeline](docs/bloodshot.md) · [Audio](docs/audio.md)
+
+</details>
